@@ -19,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import type { DataSource } from "../data-source";
 import {
   createTursoDataSource,
+  deepMerge,
   rowToDocument,
   unwrapJsonString,
 } from "../data-source/turso.data-source";
@@ -136,6 +137,27 @@ function describeDataSourceContract(name: string, get: () => DataSource) {
       );
     });
 
+    it("deep-merges nested objects and replaces arrays (merge: true)", async () => {
+      const ds = get();
+      const hero = { title: "A", adjectives: ["x", "y"] };
+      await ds.mutateById("about", "info", { id: "info", hero } as any);
+
+      await ds.mutateById("about", "info", {
+        id: "info",
+        hero: { title: "B" },
+      } as any);
+      let info = await ds.queryById<Doc>("about", "info");
+      expect(info.hero).toEqual({ title: "B", adjectives: ["x", "y"] });
+      expect(info.name).toEqual(expect.any(String));
+
+      await ds.mutateById("about", "info", {
+        id: "info",
+        hero: { adjectives: ["z"] },
+      } as any);
+      info = await ds.queryById<Doc>("about", "info");
+      expect(info.hero).toEqual({ title: "B", adjectives: ["z"] });
+    });
+
     it("merges, creates and deletes documents (admin write)", async () => {
       const ds = get();
       const id = "contract-test-post";
@@ -169,6 +191,17 @@ function describeDataSourceContract(name: string, get: () => DataSource) {
 }
 
 describeDataSourceContract("turso", () => dataSource);
+
+describe("deepMerge (Firestore merge: true semantics)", () => {
+  it("merges plain objects recursively and replaces arrays and scalars", () => {
+    expect(
+      deepMerge(
+        { a: { b: 1, c: { d: 2, e: 3 } }, list: [1, 2], s: "x" },
+        { a: { c: { d: 9 } }, list: [3], s: "y" },
+      ),
+    ).toEqual({ a: { b: 1, c: { d: 9, e: 3 } }, list: [3], s: "y" });
+  });
+});
 
 describe("row mapping", () => {
   it("unwraps only JSON string literals", () => {

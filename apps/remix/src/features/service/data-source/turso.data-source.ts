@@ -100,14 +100,23 @@ export function createTursoDataSource(db: Db): DataSource {
       // Merge semantics (like Firestore `set(..., { merge: true })`): update
       // an existing row with only the given fields, else create it. An upsert
       // alone would fail on partial data, as the INSERT hits NOT NULL first.
-      if (Object.keys(changes).length > 0) {
-        const updated = await db
-          .update(table)
-          .set(changes as any)
-          .where(eq(table.id, id))
-          .returning({ id: table.id });
-        if (updated.length > 0) return;
-      } else if (await rowExists(db, table, id)) {
+      // Nested plain objects (JSON columns) are deep-merged, arrays replaced.
+      const [existing] = await db
+        .select()
+        .from(table)
+        .where(eq(table.id, id))
+        .limit(1);
+      if (existing) {
+        const { id: _existingId, ...set } = deepMerge(
+          existing as Record<string, unknown>,
+          changes,
+        );
+        if (Object.keys(set).length > 0) {
+          await db
+            .update(table)
+            .set(set as any)
+            .where(eq(table.id, id));
+        }
         return;
       }
 
@@ -121,13 +130,28 @@ export function createTursoDataSource(db: Db): DataSource {
 
 // Row <-> document mapping (the one place that knows the Firestore shapes)
 
-async function rowExists(db: Db, table: Table, id: string) {
-  const rows = await db
-    .select({ id: table.id })
-    .from(table)
-    .where(eq(table.id, id))
-    .limit(1);
-  return rows.length > 0;
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    !Array.isArray(v) &&
+    !(v instanceof Date)
+  );
+}
+
+/** Firestore `merge: true`: plain objects merge recursively, all else is replaced. */
+export function deepMerge(
+  base: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    out[key] =
+      isPlainObject(value) && isPlainObject(base[key])
+        ? deepMerge(base[key], value)
+        : value;
+  }
+  return out;
 }
 
 function assertExists(condition: boolean, model: string, id: string) {
