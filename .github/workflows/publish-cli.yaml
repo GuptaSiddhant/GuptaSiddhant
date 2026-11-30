@@ -7,34 +7,43 @@ on:
       - apps/cli/**
       - .github/workflows/publish-cli.yaml
 
-env:
-  INPUT_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-
 jobs:
   publish:
     name: Publish to NPM
     runs-on: ubuntu-latest
+    # id-token: write is required for npm trusted publishing (OIDC) and provenance.
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
+      # pnpm version is pinned by "packageManager" in package.json.
       - name: Enable pnpm (corepack)
         run: corepack enable
 
       - name: Setup node
         uses: actions/setup-node@v5
         with:
+          # Node 24 (from .nvmrc), same as ci.yaml.
           node-version-file: .nvmrc
           cache: pnpm
+          registry-url: https://registry.npmjs.org
 
-      - name: Setup NPM TOKEN
-        run: echo "//registry.npmjs.org/:_authToken=$INPUT_TOKEN" > ~/.npmrc
+      # Trusted publishing requires npm CLI >= 11.5.1.
+      - name: Upgrade npm
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter guptasiddhant...
 
+      - name: Build CLI
+        run: pnpm --filter guptasiddhant build
+
+      # Publishes via OIDC (no NPM_AUTH_TOKEN). Skips if the version already exists on npm.
       - name: Publish to NPM
         working-directory: ./apps/cli
         run: node scripts/publish.js
