@@ -128,6 +128,12 @@ importers:
 
   apps/remix:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.1178.0
+        version: 3.1178.0
+      '@aws-sdk/s3-request-presigner':
+        specifier: ^3.1178.0
+        version: 3.1181.0
       '@google-cloud/logging-min':
         specifier: ^10.3.1
         version: 10.4.0
@@ -161,6 +167,9 @@ importers:
       clsx:
         specifier: ^1.2.1
         version: 1.2.1
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(@upstash/redis@1.41.1)
       firebase:
         specifier: ^9.15.0
         version: 9.23.0
@@ -173,6 +182,9 @@ importers:
       graphql:
         specifier: ^16.6.0
         version: 16.15.0
+      gs-db:
+        specifier: workspace:*
+        version: link:../../packages/db
       isbot:
         specifier: ^5.1.0
         version: 5.2.4
@@ -410,6 +422,10 @@ packages:
 
   '@aws-sdk/nested-clients@3.998.5':
     resolution: {integrity: sha512-9w5mkwVLOuGqlJkPR1uhod6ZP+TOtaxrKtvK2pY9G/+FEx0e8wYRLIDeg30dYQjFDx27jHGSzEA+OaMqxeyTPg==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/s3-request-presigner@3.1181.0':
+    resolution: {integrity: sha512-kdzfvIu9HqU0EMv6+4wIsjZr78FoEussQIB2BHsE2LjsUrXcwHp3MremkUiCp/z5amEiRXnwRC/NvZGT9JhSVw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/signature-v4-multi-region@3.996.52':
@@ -10420,6 +10436,15 @@ snapshots:
       '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.9.1
+
+  '@aws-sdk/s3-request-presigner@3.1181.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 

@@ -1,9 +1,3 @@
-import {
-  type TransformedDocument,
-  mutateFirestoreDocument,
-  queryFireStoreCollectionIds,
-  queryFireStoreDocument,
-} from "@gs/firebase/firestore";
 import { ModelName } from "@gs/models";
 import invariant from "@gs/utils/invariant";
 
@@ -12,8 +6,9 @@ import {
   deleteCachedKeysWith,
   fetchCachedKey,
 } from "./cache.server";
+import { type DataSourceDocument, getDataSource } from "./data-source";
 
-export type DatabaseDocument = TransformedDocument;
+export type DatabaseDocument = DataSourceDocument;
 export type DatabaseType<T extends DatabaseDocument> = Database<T>;
 
 const cacheKey = "database";
@@ -55,7 +50,7 @@ export default class Database<T extends DatabaseDocument = DatabaseDocument> {
     }
 
     return fetchCachedKey(this.#createCacheKey(id), () =>
-      queryFireStoreDocument<TypeOverride>(this.#modelName, id),
+      getDataSource().queryById<TypeOverride>(this.#modelName, id),
     );
   };
 
@@ -65,7 +60,7 @@ export default class Database<T extends DatabaseDocument = DatabaseDocument> {
     }
 
     return fetchCachedKey(this.#createCacheKey(cacheKeysKey), () =>
-      queryFireStoreCollectionIds(this.#modelName),
+      getDataSource().queryKeys(this.#modelName),
     );
   };
 
@@ -80,11 +75,13 @@ export default class Database<T extends DatabaseDocument = DatabaseDocument> {
   };
 
   mutateById = async (id: string, data?: T) => {
-    return mutateFirestoreDocument(this.#modelName, id, data).then((res) => {
-      this.invalidateCacheById(id);
-      this.invalidateCacheById(cacheKeysKey);
-      return res;
-    });
+    return getDataSource()
+      .mutateById(this.#modelName, id, data)
+      .then((res) => {
+        this.invalidateCacheById(id);
+        this.invalidateCacheById(cacheKeysKey);
+        return res;
+      });
   };
 
   static queryModelById<T extends DatabaseDocument>(model: string, id: string) {

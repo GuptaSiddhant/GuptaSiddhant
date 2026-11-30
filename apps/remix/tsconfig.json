@@ -33,6 +33,7 @@
       "ES2022"
     ],
     "strict": true,
+    "allowImportingTsExtensions": true,
     "target": "ES2022",
     "esModuleInterop": true,
     "isolatedModules": true,

@@ -91,21 +91,25 @@ connect to Turso.
 end (counts, date and nested gallery round-trips, idempotency, derived index)
 and the CLI itself. They run in CI.
 
-## Follow-up: switching reads (Phase 3b)
+## Switching the site to Turso / R2 (Phase 3b)
 
-1. Provision Turso and R2, set the env vars in Vercel, run the workflow
-   (dry run, then real), verify counts against Firestore.
-2. Reimplement `apps/remix/src/features/service/database.server.ts` on
-   Drizzle behind the same `Database` API (`queryById`, `queryKeys`,
-   `queryAll`, `mutateById`, cache invalidation), so `models/*.server.ts`
-   keep their function signatures. Map rows back to the current document
-   shapes (`Date` -> ISO string, `null` -> absent) in one place.
-3. Serve the `index` model from `queryIndex`; drop the `update-index`
-   function and its cache-bust call.
-4. Replace the Firebase Storage signed URLs with R2 (`R2_PUBLIC_URL` if set,
-   else presigned URLs) in `features/firebase/storage.ts` / `storage.server.ts`.
-5. Ship behind a flag (or a short dual-read comparison), re-run the migration
-   just before cutover, then remove firebase-admin from the app.
+`apps/remix` picks its backends from the environment, so nothing changes until
+the variables are set (all optional):
+
+- `TURSO_DATABASE_URL` (+ `TURSO_AUTH_TOKEN`): content is read and written
+  through `gs-db` (`src/features/service/data-source/`) instead of Firestore.
+  Rows are mapped back to the Firestore document shapes in one place
+  (`turso.data-source.ts`): `Date` -> ISO string, `null` -> absent, JSON-encoded
+  `content` / `terminalResume.code` unwrapped. The `index` model is served by
+  `queryIndex`. The LRU cache in `Database` is unchanged.
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
+  (+ `R2_PUBLIC_URL`): files are served from R2 (public URL if set, else a
+  one-day presigned URL) and uploaded to R2
+  (`src/features/service/storage-backend/`) instead of Firebase Storage.
+
+Cutover: provision Turso and R2, run the migration workflow (dry run, then
+real), verify counts, set the variables in Vercel, re-run the migration just
+before the switch. Removing `update-index`, Redis and firebase-admin is Phase 4.
 
 ## Known data quirks (kept verbatim)
 
