@@ -31,7 +31,36 @@ function resolveTable(model: string, id?: string): Table | undefined {
   return tables[model];
 }
 
+/** Wraps a failure with the model name (and keeps the cause). */
+async function withModel<R>(model: string, fn: () => Promise<R>): Promise<R> {
+  try {
+    return await fn();
+  } catch (error) {
+    // Not-found errors from assertExists are expected; keep them untouched.
+    if (error instanceof Error && error.name === "NotFoundError") throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Turso query failed for ${model}: ${message}`, {
+      cause: error,
+    });
+  }
+}
+
 export function createTursoDataSource(db: Db): DataSource {
+  return wrapDataSource(createRawTursoDataSource(db));
+}
+
+function wrapDataSource(source: DataSource): DataSource {
+  return {
+    name: source.name,
+    queryById: (model, id) =>
+      withModel(model, () => source.queryById(model, id)),
+    queryKeys: (model) => withModel(model, () => source.queryKeys(model)),
+    mutateById: (model, id, data) =>
+      withModel(model, () => source.mutateById(model, id, data)),
+  };
+}
+
+function createRawTursoDataSource(db: Db): DataSource {
   return {
     name: "turso",
 
@@ -156,7 +185,11 @@ export function deepMerge(
 
 function assertExists(condition: boolean, model: string, id: string) {
   if (!condition) {
-    throw new Error(`Document with id "${id}" does not exist in "${model}"`);
+    const error = new Error(
+      `Document with id "${id}" does not exist in "${model}"`,
+    );
+    error.name = "NotFoundError";
+    throw error;
   }
 }
 

@@ -64,17 +64,18 @@ export default function handleRequest(
   });
 }
 
-// entry.server.tsx
+// Logged with console.error so runtime errors show up in Vercel logs.
 export function handleError(
   error: unknown,
-  // { request, params, context }: LoaderFunctionArgs,
+  { request }: { request: Request },
 ): void {
-  if (error instanceof Error) {
-    appLogger.error(getErrorMessage(error));
-  } else {
-    const unknownError = new Error("Unknown Server Error");
-    appLogger.error(getErrorMessage(unknownError));
-  }
+  if (request.signal.aborted) return;
+  const err = error instanceof Error ? error : new Error(String(error));
+  console.error(
+    `[handleError] ${request.method} ${request.url}: ${err.message}\n${err.stack ?? ""}`,
+  );
+  if (err.cause) console.error("[handleError] cause:", err.cause);
+  appLogger.error(getErrorMessage(err));
 }
 
 declare global {
