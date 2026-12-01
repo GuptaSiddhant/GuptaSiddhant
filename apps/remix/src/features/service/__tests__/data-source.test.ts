@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createDb, migrateDb } from "gs-db";
+import { createNodeDb, migrateDb } from "gs-db/node";
 import {
   importData,
   readBackupFile,
@@ -38,7 +38,7 @@ let dataSource: DataSource;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "gs-remix-turso-"));
   dbUrl = `file:${join(dir, "test.db")}`;
-  const db = createDb({ url: dbUrl });
+  const db = createNodeDb({ url: dbUrl });
   await migrateDb(db);
   const { data } = transformFirestoreData(await readBackupFile(backupPath));
   await importData(db, data);

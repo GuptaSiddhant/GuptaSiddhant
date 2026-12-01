@@ -12,7 +12,7 @@
  */
 import { parseArgs } from "node:util";
 
-import { createDb, migrateDb } from "../../packages/db/src/index.ts";
+import { createNodeDb, migrateDb } from "../../packages/db/src/node.ts";
 import {
   importData,
   summarizeData,
@@ -80,7 +80,7 @@ async function runData() {
     const url = process.env.TURSO_DATABASE_URL;
     if (!url) throw new Error("TURSO_DATABASE_URL is not set");
     console.log(`Target: ${url.replace(/\?.*$/, "")}`);
-    const db = createDb({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+    const db = createNodeDb({ url, authToken: process.env.TURSO_AUTH_TOKEN });
     await migrateDb(db);
     results = await importData(db, data);
   }
