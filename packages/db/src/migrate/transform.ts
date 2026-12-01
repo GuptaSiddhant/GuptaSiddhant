@@ -74,7 +74,8 @@ const strOrNull = (v: unknown): string | null => str(v) ?? null;
 const bool = (v: unknown, fallback = false): boolean =>
   typeof v === "boolean" ? v : fallback;
 
-const arr = <T = unknown>(v: unknown): T[] => (Array.isArray(v) ? v : []);
+const arr = <T = unknown>(v: unknown): T[] =>
+  (Array.isArray(v) ? v : []) as T[];
 
 const strArr = (v: unknown): string[] =>
   arr(v).filter((t): t is string => typeof t === "string");

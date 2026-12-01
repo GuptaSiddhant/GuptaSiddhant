@@ -26,7 +26,7 @@ export async function mutateDatabaseByModelNameAndFormData(
   if (invalidate) {
     database.invalidateCacheById(id);
   } else {
-    database.mutateById(id, data);
+    await database.mutateById(id, data);
   }
 }
 

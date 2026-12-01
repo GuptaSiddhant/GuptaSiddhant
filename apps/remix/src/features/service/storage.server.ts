@@ -1,20 +1,13 @@
-import {
-  type FirebaseStorageFile,
-  downloadFileFromFirebaseStorage,
-  mutateFirebaseStorageDir,
-  mutateFirebaseStorageFile,
-  queryFirebaseStorageDirContents,
-  queryFirebaseStorageFile,
-  queryFirebaseStorageFileExists,
-  queryFirebaseStorageFileSignedUrl,
-  queryFirebaseStorageMetaData,
-} from "@gs/firebase/storage";
+import { join } from "path";
+
+import invariant from "@gs/utils/invariant";
 
 import {
   deleteCachedKey,
   deleteCachedKeysWith,
   fetchCachedKey,
 } from "./cache.server";
+import { type StorageObject, getStorageBackend } from "./storage-backend";
 
 const cacheKey = "storage";
 
@@ -36,7 +29,7 @@ export type StorageMetadata = Awaited<ReturnType<typeof Storage.queryMetadata>>;
 export default class Storage {
   static #createCacheKey = (path: string) => [cacheKey, path].filter(Boolean);
 
-  static queryMetadata = async () => queryFirebaseStorageMetaData();
+  static queryMetadata = async () => getStorageBackend().queryMetadata();
 
   static invalidateCacheByPath = (path: string) =>
     deleteCachedKey(this.#createCacheKey(path));
@@ -48,7 +41,7 @@ export default class Storage {
 
   static queryAssetExists = async (path: string): Promise<boolean> =>
     fetchCachedKey(this.#createCacheKey(path), () =>
-      queryFirebaseStorageFileExists(path),
+      getStorageBackend().exists(path),
     );
 
   static queryAssetPublicUrl = async (
@@ -56,63 +49,94 @@ export default class Storage {
   ): Promise<string | undefined> =>
     fetchCachedKey(this.#createCacheKey(path), async () => {
       if (await this.queryAssetExists(path)) {
-        return queryFirebaseStorageFileSignedUrl(path);
+        return getStorageBackend().signedUrl(path);
       }
       return undefined;
     });
 
   static queryAsset = async (path: string): Promise<StorageFile> => {
-    const file = await queryFirebaseStorageFile(path);
+    const file = await getStorageBackend().queryFile(path);
 
-    return transformFromFirebaseStorageFile(file, path);
+    return transformFromStorageObject(file, path);
   };
 
   static downloadAsset = async (path: string): Promise<File> =>
-    downloadFileFromFirebaseStorage(path);
+    getStorageBackend().download(path);
 
   static queryDir = async (path?: string): Promise<StorageDir> =>
-    queryFirebaseStorageDirContents(path).then((contents) => ({
-      ...contents,
-      files: contents.files.map((file) =>
-        transformFromFirebaseStorageFile(file, path),
-      ),
-    }));
+    getStorageBackend()
+      .queryDir(path)
+      .then((contents) => ({
+        ...contents,
+        files: contents.files.map((file) =>
+          transformFromStorageObject(file, path),
+        ),
+      }));
+
   // Mutations
 
   static mutateAsset = async (filePath: string, file?: string | File) =>
-    mutateFirebaseStorageFile(filePath, file).then((res) => {
+    mutateObject(filePath, file).then((res) => {
       this.invalidateCacheByPath(filePath);
       if (typeof res === "boolean") {
         return res;
       }
-      return transformFromFirebaseStorageFile(res, filePath);
+      return transformFromStorageObject(res, filePath);
     });
 
-  static mutateDir = async (dirPath?: string, files?: Array<string | File>) =>
-    mutateFirebaseStorageDir(dirPath, files).then((resList) => {
-      this.invalidateCacheAll(dirPath);
-      return resList.map((res) => {
-        if (typeof res === "boolean") {
-          return res;
-        }
-        return transformFromFirebaseStorageFile(res);
-      });
+  static mutateDir = async (
+    dirPath?: string,
+    files: Array<string | File> = [],
+  ) => {
+    if (files.length === 0) {
+      invariant(dirPath, "dirPath is required. Cannot delete all is root.");
+      await getStorageBackend().deleteDir(dirPath);
+    }
+
+    const resList = await Promise.all(
+      files.map((file) => {
+        const name = typeof file === "string" ? file : file.name;
+
+        return mutateObject(dirPath ? join(dirPath, name) : name, file);
+      }),
+    );
+    this.invalidateCacheAll(dirPath);
+
+    return resList.map((res) => {
+      if (typeof res === "boolean") {
+        return res;
+      }
+      return transformFromStorageObject(res);
     });
+  };
 }
 
 // Helpers
 
-function transformFromFirebaseStorageFile(
-  file: FirebaseStorageFile,
+/** Delete (no file), rename (string) or upload (File). */
+async function mutateObject(
+  path: string,
+  file?: string | File,
+): Promise<StorageObject | boolean> {
+  const backend = getStorageBackend();
+
+  if (!file) return backend.delete(path);
+  if (typeof file === "string") return backend.rename(path, file);
+
+  return backend.upload(path, file);
+}
+
+function transformFromStorageObject(
+  file: StorageObject,
   url?: string,
 ): StorageFile {
   return {
-    id: file.id || file.metadata.id,
-    name: file.metadata.name,
-    contentType: file.metadata.contentType,
-    size: Number.parseInt(file.metadata.size, 10),
-    createTimestamp: file.metadata.timeCreated,
-    updateTimestamp: file.metadata.updated,
-    linkUrl: url || `/${file.metadata.name}`,
+    id: file.id,
+    name: file.name,
+    contentType: file.contentType,
+    size: file.size,
+    createTimestamp: file.createTimestamp,
+    updateTimestamp: file.updateTimestamp,
+    linkUrl: url || `/${file.name}`,
   };
 }
