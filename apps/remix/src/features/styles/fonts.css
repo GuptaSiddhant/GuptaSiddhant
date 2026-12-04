@@ -1,0 +1,19 @@
+/*
+ * Geist Sans and Geist Mono (variable), self-hosted from /public/fonts.
+ * Copyright (c) Vercel. License: SIL Open Font License 1.1 (/fonts/Geist-OFL.txt).
+ */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+}

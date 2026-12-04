@@ -1,9 +1,9 @@
 import { type LoaderFunctionArgs, data, useLoaderData } from "react-router";
 import clsx from "clsx";
 import {
-  RiCheckboxCircleFill as PositiveIcon,
-  RiCloseCircleFill as NegativeIcon,
-} from "@remixicon/react";
+  CircleCheck as PositiveIcon,
+  CircleX as NegativeIcon,
+} from "lucide-react";
 
 import { getAuthUser, isUserHasWriteAccess } from "@gs/service/auth.server";
 import { H1, Paragraph } from "@gs/ui/Text";
@@ -25,7 +25,7 @@ export default function AdminIndex(): JSX.Element | null {
   const { hasWriteAccess } = useLoaderData<LoaderData>();
 
   return (
-    <main className="hidden flex-col text-disabled sm:flex-center">
+    <div className="hidden flex-col text-disabled sm:flex-center">
       <H1>GS Admin</H1>
       <Paragraph>Select an app to begin</Paragraph>
       <Paragraph
@@ -37,7 +37,7 @@ export default function AdminIndex(): JSX.Element | null {
         Write-access
         {hasWriteAccess ? <PositiveIcon /> : <NegativeIcon />}
       </Paragraph>
-    </main>
+    </div>
   );
 }
 

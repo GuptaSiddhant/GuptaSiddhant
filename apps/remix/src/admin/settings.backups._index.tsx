@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router";
-import { RiUploadCloud2Fill as BackupIcon } from "@remixicon/react";
+import { CloudUpload as BackupIcon } from "lucide-react";
 
 import useRootContext from "@gs/root/RootContext";
 import type { StorageFile } from "@gs/service/storage.server";

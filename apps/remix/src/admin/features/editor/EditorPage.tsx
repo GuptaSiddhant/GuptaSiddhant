@@ -1,7 +1,4 @@
-import {
-  RiEyeLine as PreviewIcon,
-  RiSave2Fill as SaveIcon,
-} from "@remixicon/react";
+import { Eye as PreviewIcon, Save as SaveIcon } from "lucide-react";
 
 import { DeleteIcon, RefreshIcon } from "@gs/icons";
 import { type Model } from "@gs/models";
@@ -135,7 +132,7 @@ function EditorHeader({
     <div className="flex items-center gap-2">
       <img
         src={iconUrl}
-        className="h-6 w-6 rounded-sm  object-cover"
+        className="h-6 w-6 rounded-xs  object-cover"
         alt={id}
       />
       <strong>{id}</strong>

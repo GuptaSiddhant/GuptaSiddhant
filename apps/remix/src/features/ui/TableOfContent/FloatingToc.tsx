@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useMemo } from "react";
-import { RiFileListLine as TocIcon } from "@remixicon/react";
+import { TableOfContents as TocIcon } from "lucide-react";
 
 import { fabBottomLeftClassName } from "@gs/ui/Button";
 import Menu, { type MenuActionProps } from "@gs/ui/Menu";
@@ -43,8 +43,12 @@ export default function FloatingTableOfContent({
   }
 
   return (
-    <Menu actions={actions} className={clsx(className, fabBottomLeftClassName)}>
-      <TocIcon aria-label="Table of contents" />
+    <Menu
+      actions={actions}
+      label="Table of contents"
+      className={clsx(className, fabBottomLeftClassName)}
+    >
+      <TocIcon aria-hidden="true" />
     </Menu>
   );
 }

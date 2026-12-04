@@ -1,4 +1,4 @@
-import { RiExternalLinkLine as LinkIcon } from "@remixicon/react";
+import { ExternalLink as LinkIcon } from "lucide-react";
 
 export function ExternalLinkIcon(): JSX.Element {
   return (

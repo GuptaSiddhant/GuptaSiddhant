@@ -1,13 +1,13 @@
 import {
-  RiFileCodeLine as CodeIcon,
-  RiFileLine as FileIcon,
-  RiFilePdfLine as PdfIcon,
-  RiFileTextLine as TextFileIcon,
-  RiFileZipLine as ZipIcon,
-  RiFontSize as FontIcon,
-  RiImageLine as ImageIcon,
-  RiVideoLine as VideoIcon,
-} from "@remixicon/react";
+  FileCode as CodeIcon,
+  File as FileIcon,
+  FileType as PdfIcon,
+  FileText as TextFileIcon,
+  FileArchive as ZipIcon,
+  CaseSensitive as FontIcon,
+  Image as ImageIcon,
+  Video as VideoIcon,
+} from "lucide-react";
 
 import { type StorageFile } from "@gs/service/storage.server";
 

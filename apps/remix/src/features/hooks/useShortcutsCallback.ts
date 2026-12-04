@@ -28,11 +28,21 @@ export default function useShortcutsCallback(
   const navigate = useNavigate();
 
   return useStableCallback((event: KeyboardEvent) => {
+    // Never fight the browser, IME composition or a widget that handled the key
+    // (menus, dialogs, comboboxes), so assistive technology keeps working.
+    if (event.defaultPrevented || event.isComposing || event.repeat) {
+      return;
+    }
+
     const activeElement = window.document.activeElement as HTMLElement | null;
     // Do not react to keydown events if an input field is focussed
     if (
       activeElement &&
-      inputTagNames.includes(activeElement.tagName.toLowerCase())
+      (inputTagNames.includes(activeElement.tagName.toLowerCase()) ||
+        activeElement.isContentEditable ||
+        ["textbox", "searchbox", "combobox", "spinbutton"].includes(
+          activeElement.getAttribute("role") ?? "",
+        ))
     ) {
       return;
     }

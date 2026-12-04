@@ -8,9 +8,9 @@ import {
   useRef,
 } from "react";
 import {
-  RiArrowDownSFill as ArrowDownIcon,
-  RiCloseCircleLine as ClearIcon,
-} from "@remixicon/react";
+  ChevronDown as ArrowDownIcon,
+  CircleX as ClearIcon,
+} from "lucide-react";
 
 import FormLabel from "./FormLabel";
 
@@ -75,7 +75,7 @@ export default function Select({
 
       {onClear && props.value ? (
         <ClearIcon
-          className="absolute right-8 cursor-pointer fill-red-400"
+          className="absolute right-8 cursor-pointer text-danger"
           onClick={() => onClear(innerSelectRef)}
           aria-label="Clear filter"
         />

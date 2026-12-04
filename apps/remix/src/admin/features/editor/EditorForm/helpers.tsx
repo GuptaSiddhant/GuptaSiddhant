@@ -9,7 +9,7 @@ export const objectGridClassName = clsx(
   "col-span-full",
 );
 
-export const fieldsetClassName = clsx("rounded border p-2 group");
+export const fieldsetClassName = clsx("rounded-sm border p-2 group");
 
 export function requiredLabelClassName(required?: boolean) {
   return clsx(required && "after:text-negative after:content-['_*']");

@@ -1,10 +1,10 @@
 import clsx from "clsx";
 import {
-  RiFilter3Line as FilterIcon,
-  RiGridLine as GridIcon,
-  RiListUnordered as ListIcon,
-  RiSortDesc as SortIcon,
-} from "@remixicon/react";
+  ListFilter as FilterIcon,
+  LayoutGrid as GridIcon,
+  List as ListIcon,
+  ArrowDownWideNarrow as SortIcon,
+} from "lucide-react";
 
 import { Form, useSubmit } from "react-router";
 

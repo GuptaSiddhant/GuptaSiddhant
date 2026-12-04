@@ -37,7 +37,7 @@ export default function EditorImageMetadata(props: {
         src={imageUrl}
         alt={prefix}
         crossOrigin="anonymous"
-        className="h-14 aspect-square rounded-sm bg-inverse object-cover"
+        className="h-14 aspect-square rounded-xs bg-inverse object-cover"
       />
       {isHashGenerated ? (
         <Button.Secondary onClick={() => handleBlur(imageUrl)}>

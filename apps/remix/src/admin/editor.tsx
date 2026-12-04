@@ -1,4 +1,4 @@
-import { RiAddBoxFill as NewIcon } from "@remixicon/react";
+import { SquarePlus as NewIcon } from "lucide-react";
 
 import {
   type LoaderFunctionArgs,
@@ -98,6 +98,7 @@ export default function EditorAdminApp(): JSX.Element | null {
       id: "new",
       children: (
         <Menu
+          label="Create new"
           actions={entries
             .filter((e) => e.allowNew !== false)
             .map((e) => ({

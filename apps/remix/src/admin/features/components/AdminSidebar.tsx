@@ -93,7 +93,7 @@ function AdminAppLink({
 }: AdminLinkProps): JSX.Element | null {
   const style = (props?: { isActive?: boolean }) =>
     clsx(
-      "flex gap-4 items-center py-2 rounded",
+      "flex gap-4 items-center py-2 rounded-sm",
       isCollapsed ? "px-2" : "px-4",
       props?.isActive
         ? "bg-tertiary border border-divider"
@@ -118,7 +118,7 @@ function AdminAction({
   linkPath,
 }: AdminLinkProps): JSX.Element | null {
   const styleClassName = clsx(
-    "flex flex-1 gap-2 items-center py-1 rounded-sm",
+    "flex flex-1 gap-2 items-center py-1 rounded-xs",
     "bg-secondary text-secondary hocus:bg-tertiary hocus:text-primary",
     isCollapsed ? "px-1 mx-auto w-max" : "px-2",
   );

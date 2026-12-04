@@ -5,7 +5,8 @@ import invariant from "@gs/utils/invariant";
 
 interface RootContextValue {
   locale: string;
-  themeName: ThemeName;
+  /** Manual theme choice; `undefined` follows the OS preference. */
+  themeName?: ThemeName;
 }
 
 export const RootContext = createContext<RootContextValue | undefined>(

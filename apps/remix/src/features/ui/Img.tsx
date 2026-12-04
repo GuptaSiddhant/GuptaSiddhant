@@ -30,14 +30,17 @@ export default function Img({
       alt=""
       src={src}
       {...props}
-      className={clsx(props.className, "!m-0 rounded", "min-h-[200px]")}
+      className={clsx(props.className, "!m-0 rounded-sm", "min-h-[200px]")}
       ref={imgRef}
     />
   );
 
   return (
     <figure
-      className={clsx("relative -mx-4 overflow-clip rounded", figureClassName)}
+      className={clsx(
+        "relative -mx-4 overflow-clip rounded-sm",
+        figureClassName,
+      )}
     >
       {link ? (
         <a href={src} target="_blank" rel="noreferrer">

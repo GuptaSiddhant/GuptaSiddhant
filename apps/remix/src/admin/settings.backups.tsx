@@ -6,7 +6,7 @@ import {
   redirect,
   useLoaderData,
 } from "react-router";
-import { RiUploadCloud2Fill as BackupIcon } from "@remixicon/react";
+import { CloudUpload as BackupIcon } from "lucide-react";
 
 import { UserRole } from "@gs/models/users.model";
 import { authenticateRoute } from "@gs/service/auth.server";

@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { type ReactNode, createContext, useContext } from "react";
-import { RiCloseCircleLine as ClearIcon } from "@remixicon/react";
+import { CircleX as ClearIcon } from "lucide-react";
 
 import invariant from "@gs/utils/invariant";
 
@@ -39,7 +39,7 @@ export function Toaster({
         id="toaster"
         className={clsx(
           "fixed bottom-2 right-2 z-toast flex w-max flex-col gap-2",
-          "w-[calc(100vw_-_4rem)] xs:w-80",
+          "w-[calc(100vw-4rem)] xs:w-80",
         )}
       >
         {toasts.map((toast) => (
@@ -51,7 +51,7 @@ export function Toaster({
             type="button"
             onClick={dismissAllToasts}
             title="Dismiss all toasts"
-            className="absolute bottom-0 -left-12 aspect-square w-10 animate-appear-btt rounded bg-secondary flex-center hocus:bg-tertiary"
+            className="absolute bottom-0 -left-12 aspect-square w-10 animate-appear-btt rounded-sm bg-secondary flex-center hocus:bg-tertiary"
           >
             <ClearIcon />
             <span className="sr-only">Dismiss all toasts</span>

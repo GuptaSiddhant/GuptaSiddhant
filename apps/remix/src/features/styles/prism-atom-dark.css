@@ -34,7 +34,7 @@ pre[class*="language-"] {
   background: transparent;
   color: hsl(220, 14%, 71%);
   text-shadow: 0 1px rgba(0, 0, 0, 0.3);
-  font-family: "Fira Code", "Fira Mono", Menlo, Consolas, "DejaVu Sans Mono",
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas,
     monospace;
   direction: ltr;
   text-align: left;

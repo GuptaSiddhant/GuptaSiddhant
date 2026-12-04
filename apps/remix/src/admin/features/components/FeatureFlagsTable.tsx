@@ -146,7 +146,7 @@ function ToggleCell({
 
 function ActionCell({ flag, dev, prod }: FeatureFlagsTableData) {
   const buttonClassName = clsx(
-    "shadow-md border border-divider rounded p-1 bg-secondary hocus:bg-tertiary",
+    "shadow-md border border-divider rounded-sm p-1 bg-secondary hocus:bg-tertiary",
   );
 
   if (!flag) {

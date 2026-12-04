@@ -1,17 +1,17 @@
 import {
-  RiAddLine as CreateIcon,
-  RiCloseCircleLine as CloseIcon,
-  RiDeleteBin2Line as DeleteIcon,
-  RiDownload2Line as DownloadIcon,
-  RiEditBoxLine as EditIcon,
-  RiFilter2Line as FilterIcon,
-  RiFontColor as RenameIcon,
-  RiLoaderLine as LoadingIcon,
-  RiRefreshLine as RefreshIcon,
-  RiToggleFill as ToggleOnIcon,
-  RiToggleLine as ToggleOffIcon,
-  RiUpload2Line as UploadIcon,
-} from "@remixicon/react";
+  Plus as CreateIcon,
+  CircleX as CloseIcon,
+  Trash2 as DeleteIcon,
+  Download as DownloadIcon,
+  SquarePen as EditIcon,
+  Filter as FilterIcon,
+  TextCursorInput as RenameIcon,
+  LoaderCircle as LoadingIcon,
+  RefreshCw as RefreshIcon,
+  ToggleRight as ToggleOnIcon,
+  ToggleLeft as ToggleOffIcon,
+  Upload as UploadIcon,
+} from "lucide-react";
 
 export {
   CloseIcon,
@@ -30,4 +30,3 @@ export {
 
 export { ExternalLinkIcon } from "./ExternalLinkIcon";
 export { GSIcon } from "./GSIcon";
-export { RoundedCorner } from "./RoundedCorner";

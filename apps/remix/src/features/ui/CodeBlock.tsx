@@ -84,7 +84,7 @@ function CodePre({
 }: CodePreProps): JSX.Element | null {
   return (
     <div className="w-full rounded-md border border-divider text-sm font-normal dark:border-0">
-      <pre className={clsx(className, "overflow-scroll !bg-transparent")}>
+      <pre className={clsx(className, "overflow-scroll bg-transparent!")}>
         <code className={clsx(className, "match-braces")} style={{}}>
           {tokens.map((line, i) => (
             <div
@@ -120,19 +120,19 @@ interface CodeBadgeProps {
 }
 
 function CodeBadge({ copyText, language }: CodeBadgeProps): JSX.Element | null {
-  const { className = clsx("bg-disabled text-gray-200"), label = language } =
+  const { className = clsx("bg-surface-3 text-text"), label = language } =
     getLanguageBadgeProperties(language) || {};
 
   return (
     <div
       className={clsx(
         className,
-        "absolute -top-2 right-4 z-[1] rounded-md px-2 text-sm",
+        "absolute -top-2 right-4 z-1 rounded-md px-2 text-sm",
         "flex items-center gap-2",
       )}
     >
       {copyText ? (
-        <CopyButton className="border-r-[1px] border-divider pr-1 font-monospace text-sm">
+        <CopyButton className="border-r border-divider pr-1 font-monospace text-sm">
           {copyText}
         </CopyButton>
       ) : null}

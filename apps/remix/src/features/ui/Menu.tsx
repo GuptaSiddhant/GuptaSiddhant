@@ -1,59 +1,41 @@
 import clsx from "clsx";
-import { RiCloseCircleLine as CloseIcon } from "@remixicon/react";
 import {
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
-
-import { Link, useLocation } from "react-router";
+  Button,
+  Menu as AriaMenu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+} from "react-aria-components";
+import { createPath } from "react-router";
 
 import type { To } from "@gs/types";
 
-import {
-  FloatingPanel,
-  type DismissReason,
-  useDismiss,
-  useFloatingPosition,
-} from "./floating";
-
 export interface MenuProps {
+  /** Classes for the trigger button. */
   className?: string;
+  /** Trigger content (usually an icon). */
   children?: React.ReactNode;
   actions: MenuActionProps[];
   header?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Accessible name of the trigger and of the menu. */
+  label?: string;
 }
 
 export type MenuActionProps = {
   id: string;
   children: React.ReactNode;
-} & (
-  | { to: To }
-  | { onSelect: (event: ReactMouseEvent<HTMLButtonElement>) => void }
+} & ({ to: To } | { onSelect: () => void });
+
+const menuItemClassName = clsx(
+  "block cursor-pointer px-4 py-2 text-text-muted outline-hidden",
+  "data-[focused]:bg-surface-3 data-[focused]:text-text",
+  "data-[focus-visible]:outline-(--focus-ring-width) data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-focus",
 );
-
-const ITEM_SELECTOR = "a[href], button:not([disabled])";
-
-const actionClassName = clsx(
-  "block w-full cursor-pointer select-none px-4 py-2 text-left text-secondary outline-none",
-  "hover:bg-blue-200 focus-visible:bg-blue-200 dark:hover:bg-blue-800 dark:focus-visible:bg-blue-800",
-  "hover:text-primary focus-visible:text-primary",
-);
-
-function getItems(root: HTMLElement | null): HTMLElement[] {
-  return root
-    ? Array.from(root.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
-    : [];
-}
 
 /**
- * Disclosure-style menu: a button toggles a positioned list of links and
- * buttons. Escape, outside press, route change and selection close it.
+ * A menu button built on React Aria Components: keyboard (arrows, Home/End,
+ * type-ahead, Escape), focus management and touch all come from the library.
  */
 export default function Menu({
   className,
@@ -61,153 +43,55 @@ export default function Menu({
   actions,
   header,
   footer,
-}: MenuProps): JSX.Element {
-  const [isOpen, setIsOpen] = useState(false);
-  const anchorRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const panelId = useId();
-  const pendingFocusRef = useRef<"first" | "last" | null>(null);
-  const position = useFloatingPosition(isOpen, anchorRef, panelRef);
-
-  // Close on any navigation, including hash links and back/forward.
-  const { key: locationKey } = useLocation();
-  const [lastLocationKey, setLastLocationKey] = useState(locationKey);
-  if (lastLocationKey !== locationKey) {
-    setLastLocationKey(locationKey);
-    setIsOpen(false);
-  }
-
-  const close = useCallback((restoreFocus: boolean) => {
-    setIsOpen(false);
-    if (restoreFocus) {
-      anchorRef.current?.focus();
-    }
-  }, []);
-
-  useDismiss(isOpen, anchorRef, panelRef, (reason: DismissReason) =>
-    close(reason === "escape"),
-  );
-
-  useEffect(() => {
-    const edge = pendingFocusRef.current;
-    if (!isOpen || !edge) {
-      return;
-    }
-
-    pendingFocusRef.current = null;
-    const items = getItems(panelRef.current);
-    (edge === "first" ? items[0] : items[items.length - 1])?.focus();
-  }, [isOpen]);
-
-  const handleButtonKeyDown = (
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-  ) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
-      return;
-    }
-
-    event.preventDefault();
-    const edge = event.key === "ArrowDown" ? "first" : "last";
-
-    if (isOpen) {
-      const items = getItems(panelRef.current);
-      (edge === "first" ? items[0] : items[items.length - 1])?.focus();
-    } else {
-      pendingFocusRef.current = edge;
-      setIsOpen(true);
-    }
-  };
-
-  const handlePanelKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Tab") {
-      // Leave the menu: close without trapping focus, and let Tab continue
-      // from the trigger.
-      close(true);
-      return;
-    }
-
-    const items = getItems(panelRef.current);
-    const index = items.indexOf(document.activeElement as HTMLElement);
-    let next: HTMLElement | undefined;
-
-    switch (event.key) {
-      case "ArrowDown":
-        next = items[(index + 1) % items.length];
-        break;
-      case "ArrowUp":
-        next = items[index <= 0 ? items.length - 1 : index - 1];
-        break;
-      case "Home":
-        next = items[0];
-        break;
-      case "End":
-        next = items[items.length - 1];
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-    next?.focus();
-  };
-
+  label = "Menu",
+}: MenuProps): JSX.Element | null {
   return (
-    <>
-      <button
-        ref={anchorRef}
-        type="button"
-        className={className}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={() => setIsOpen((open) => !open)}
-        onKeyDown={handleButtonKeyDown}
-      >
-        {isOpen ? <CloseIcon aria-label="Close menu" /> : children}
-      </button>
-
-      <FloatingPanel
-        id={panelId}
-        panelRef={panelRef}
-        hidden={!isOpen}
-        style={position}
-        onKeyDown={handlePanelKeyDown}
+    <MenuTrigger>
+      <Button className={className} aria-label={label}>
+        {children}
+      </Button>
+      <Popover
+        placement="bottom end"
         className={clsx(
-          "rounded border border-solid border-gray-500 bg-primary dark:bg-tertiary",
-          "fixed z-popover block max-h-screen-main overflow-y-auto shadow-lg outline-none [&[hidden]]:hidden",
+          "rounded-md border border-line-strong bg-surface text-text shadow-lg",
+          "z-popover max-h-screen-main min-w-48 overflow-y-auto",
         )}
       >
         {header}
 
-        <ul className="whitespace-nowrap py-2">
-          {actions.map((action) => (
-            <li key={action.id}>
-              {"to" in action ? (
-                <Link
-                  to={action.to}
-                  replace
-                  className={actionClassName}
-                  onClick={() => close(true)}
-                >
-                  {action.children}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={actionClassName}
-                  onClick={(event) => {
-                    action.onSelect(event);
-                    close(true);
-                  }}
-                >
-                  {action.children}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <AriaMenu
+          aria-label={label}
+          className="py-2 whitespace-nowrap outline-hidden"
+        >
+          {actions.map((action) =>
+            "to" in action ? (
+              <MenuItem
+                key={action.id}
+                id={action.id}
+                href={
+                  typeof action.to === "string"
+                    ? action.to
+                    : createPath(action.to)
+                }
+                className={menuItemClassName}
+              >
+                {action.children}
+              </MenuItem>
+            ) : (
+              <MenuItem
+                key={action.id}
+                id={action.id}
+                onAction={action.onSelect}
+                className={menuItemClassName}
+              >
+                {action.children}
+              </MenuItem>
+            ),
+          )}
+        </AriaMenu>
 
         {footer}
-      </FloatingPanel>
-    </>
+      </Popover>
+    </MenuTrigger>
   );
 }

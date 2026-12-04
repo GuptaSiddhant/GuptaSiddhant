@@ -2,12 +2,11 @@ import { Link } from "react-router";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import {
-  RiDeviceLine as PrototypeIcon,
-  RiGithubFill as GithubIcon,
-  RiGlobalLine as HomepageIcon,
-  RiLinkedinBoxFill as LinkedinIcon,
-  RiNpmjsLine as NpmIcon,
-} from "@remixicon/react";
+  Smartphone as PrototypeIcon,
+  Globe as HomepageIcon,
+} from "lucide-react";
+
+import { GithubIcon, LinkedinIcon, NpmIcon } from "@gs/icons/BrandIcons";
 
 import { getStylingByModelName } from "@gs/models";
 import useRootContext from "@gs/root/RootContext";
@@ -206,7 +205,7 @@ function TimelineCardGallery({
           src={iconUrl}
           alt={`${alt} icon`}
           loading="lazy"
-          className="absolute bottom-4 left-4 aspect-square h-10 rounded object-contain"
+          className="absolute bottom-4 left-4 aspect-square h-10 rounded-sm object-contain"
         />
       ) : null}
     </figure>

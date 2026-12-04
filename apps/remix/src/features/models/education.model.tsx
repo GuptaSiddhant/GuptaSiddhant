@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { RiBookFill as EducationIcon } from "@remixicon/react";
+import { BookOpen as EducationIcon } from "lucide-react";
 
 import type { SummaryItem } from "@gs/summary";
 import type { Gallery } from "@gs/types";
@@ -22,8 +22,8 @@ export const model: ModelObjectType = {
 };
 
 export const styling: ModelStyling = {
-  bg: clsx("bg-red-500"),
-  text: clsx("text-red-500"),
+  bg: clsx("bg-red-700"),
+  text: clsx("text-tag-red-fg"),
   border: clsx("border-red-500"),
   borderHocus: clsx("group-hocus:border-red-500 selected:border-red-500"),
   icon: <EducationIcon />,

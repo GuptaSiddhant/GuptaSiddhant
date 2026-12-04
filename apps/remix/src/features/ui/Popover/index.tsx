@@ -1,16 +1,14 @@
 import clsx from "clsx";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Popover as AriaPopover,
+} from "react-aria-components";
 
-import useFocusTrap from "@gs/hooks/useFocusTrap";
 import useStableCallback from "@gs/hooks/useStableCallback";
 import invariant from "@gs/utils/invariant";
-
-import {
-  FloatingPanel,
-  type DismissReason,
-  useDismiss,
-  useFloatingPosition,
-} from "../floating";
 
 interface PopoverContextValue<T extends HTMLElement> {
   isOpen: boolean;
@@ -36,71 +34,24 @@ export interface PopoverProps {
 }
 
 const popoverClassName = clsx(
-  "rounded border border-solid border-gray-500 bg-primary dark:bg-tertiary",
-  "block overflow-y-auto shadow-lg outline-none",
-  "fixed z-popover max-h-screen-main [&[hidden]]:hidden",
+  "rounded-md border border-line-strong bg-surface text-text shadow-lg",
+  "z-popover max-h-screen-main overflow-y-auto outline-hidden",
 );
 
+/**
+ * A button that opens a popover dialog (React Aria Components): focus is
+ * moved in and restored, Escape and outside click close it, and the dialog is
+ * announced to assistive technology.
+ */
 export default function Popover({
   children,
   content,
   className,
   title,
 }: PopoverProps): JSX.Element | null {
-  const {
-    isOpen,
-    closePopover,
-    toggleIsPopoverOpen,
-    targetButtonRef,
-    initialFocusRef,
-    popoverRef,
-  } = usePopover();
-  const position = useFloatingPosition(isOpen, targetButtonRef, popoverRef);
-
-  return (
-    <>
-      <button
-        ref={targetButtonRef}
-        type="button"
-        className={clsx("gap-2 flex-center", className)}
-        title={title}
-        onClick={toggleIsPopoverOpen}
-      >
-        {typeof children === "function"
-          ? children({ isOpen, closePopover })
-          : children}
-      </button>
-      <FloatingPanel
-        panelRef={popoverRef}
-        hidden={!isOpen}
-        style={position}
-        className={popoverClassName}
-      >
-        <PopoverContext.Provider
-          value={{ closePopover, initialFocusRef, isOpen }}
-        >
-          {content}
-        </PopoverContext.Provider>
-      </FloatingPanel>
-    </>
-  );
-}
-
-function usePopover() {
   const [isOpen, setIsOpen] = useState(false);
-
-  const popoverRef = useFocusTrap(!isOpen);
-  const targetButtonRef = useRef<HTMLButtonElement>(null);
   const initialFocusRef = useRef<HTMLElement>(null);
-
-  const toggleIsPopoverOpen = useStableCallback(() =>
-    setIsOpen((open) => !open),
-  );
-
-  const closePopover = useStableCallback(() => {
-    setIsOpen(false);
-    targetButtonRef.current?.focus();
-  });
+  const closePopover = useStableCallback(() => setIsOpen(false));
 
   useEffect(() => {
     if (isOpen) {
@@ -108,22 +59,27 @@ function usePopover() {
     }
   }, [isOpen]);
 
-  useDismiss(isOpen, targetButtonRef, popoverRef, (reason: DismissReason) => {
-    if (reason === "escape") {
-      closePopover();
-    } else {
-      setIsOpen(false);
-    }
-  });
-
-  return {
-    isOpen,
-    closePopover,
-    toggleIsPopoverOpen,
-    popoverRef,
-    targetButtonRef,
-    initialFocusRef,
-  };
+  return (
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Button
+        className={clsx("gap-2 flex-center", className)}
+        aria-label={title}
+      >
+        {typeof children === "function"
+          ? children({ isOpen, closePopover })
+          : children}
+      </Button>
+      <AriaPopover className={popoverClassName}>
+        <Dialog aria-label={title ?? "Dialog"} className="outline-hidden">
+          <PopoverContext.Provider
+            value={{ closePopover, initialFocusRef, isOpen }}
+          >
+            {content}
+          </PopoverContext.Provider>
+        </Dialog>
+      </AriaPopover>
+    </DialogTrigger>
+  );
 }
 
 export function usePopoverContext<

@@ -1,42 +1,38 @@
-import {
-  type ActionFunctionArgs,
-  type LoaderFunctionArgs,
-  redirect,
-} from "react-router";
+import { type ActionFunctionArgs, redirect } from "react-router";
 
 import { parseCookie } from "@gs/service/cookie.server";
-import getCSSForThemeName, { DEFAULT_THEME, type ThemeName } from "@gs/theme";
-import { getThemeFromRequest, themeCookie } from "@gs/theme/cookie.server";
+import { ThemeName, isThemeName } from "@gs/theme";
+import { themeCookie } from "@gs/theme/cookie.server";
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  const themeName = await getThemeFromRequest(request);
-  const css = getCSSForThemeName(themeName);
-
-  return new Response(css, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/css",
-      "Cache-Control": "public, max-age=0",
-    },
-  });
-}
-
+/**
+ * Stores the manual theme choice. Colours are plain CSS tokens now, so there is
+ * no generated stylesheet any more; the route name is kept for the toggle.
+ *
+ * `theme` is `light`, `dark`, `system` (clear the choice) or `toggle`. Without
+ * JavaScript `toggle` cannot know the OS setting, so it flips an explicit
+ * choice and otherwise switches to dark.
+ */
 export async function action({ request }: ActionFunctionArgs) {
   const parsedCookie = await parseCookie(request, themeCookie);
   const formData = await request.formData();
 
   const redirectTo = formData.get("originPath")?.toString() || "/";
-  const newThemeName = formData.get("theme")?.toString();
-  const prevThemeName: ThemeName = parsedCookie.theme || DEFAULT_THEME;
-  if (newThemeName === "toggle") {
-    parsedCookie.theme = prevThemeName === "light" ? "dark" : "light";
-  } else {
-    parsedCookie.theme = newThemeName || prevThemeName;
+  const requested = formData.get("theme")?.toString();
+
+  if (requested === "toggle") {
+    parsedCookie.theme =
+      parsedCookie.theme === ThemeName.Dark ? ThemeName.Light : ThemeName.Dark;
+  } else if (requested === "system") {
+    delete parsedCookie.theme;
+  } else if (isThemeName(requested)) {
+    parsedCookie.theme = requested;
   }
 
-  return redirect(redirectTo, {
+  return redirect(redirectTo.startsWith("/") ? redirectTo : "/", {
     headers: { "Set-Cookie": await themeCookie.serialize(parsedCookie) },
   });
 }
 
-export function CatchBoundary() {}
+export function loader() {
+  return new Response("Not found", { status: 404 });
+}
