@@ -5,6 +5,8 @@ import {
   ONE_MIN_IN_MS,
 } from "@gs/constants";
 
+import { withSafeLocale } from "./locale";
+
 export function capitalize(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -51,34 +53,40 @@ export function formatDate(
   date: Date | string,
   { locale = DEFAULT_LOCALE, ...options }: DateTimeOptions = {},
 ): string {
-  return new Date(date).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    ...options,
-  });
+  return withSafeLocale(locale, (safeLocale) =>
+    new Date(date).toLocaleDateString(safeLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      ...options,
+    }),
+  );
 }
 
 export function formatTime(
   date: Date | string,
   locale: string = DEFAULT_LOCALE,
 ): string {
-  return new Date(date).toLocaleTimeString(locale);
+  return withSafeLocale(locale, (safeLocale) =>
+    new Date(date).toLocaleTimeString(safeLocale),
+  );
 }
 
 export function formatDateTime(
   date: Date | string,
   { locale = DEFAULT_LOCALE, ...options }: DateTimeOptions = {},
 ): string {
-  return new Date(date).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    ...options,
-  });
+  return withSafeLocale(locale, (safeLocale) =>
+    new Date(date).toLocaleDateString(safeLocale, {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      ...options,
+    }),
+  );
 }
 
 export function generateDurationString<
@@ -100,13 +108,15 @@ export function formatUnit(
   unit: string,
   locale: string = DEFAULT_LOCALE,
 ): string {
-  return new Intl.NumberFormat(locale, {
-    style: "unit",
-    unit,
-    unitDisplay: "long",
-    maximumFractionDigits: 2,
-    // minimumFractionDigits: 2,
-  }).format(value);
+  return withSafeLocale(locale, (safeLocale) =>
+    new Intl.NumberFormat(safeLocale, {
+      style: "unit",
+      unit,
+      unitDisplay: "long",
+      maximumFractionDigits: 2,
+      // minimumFractionDigits: 2,
+    }).format(value),
+  );
 }
 
 export function formatList(
@@ -127,12 +137,14 @@ export function formatList(
   parts?: boolean,
   locale: string = DEFAULT_LOCALE,
 ) {
-  const formatter = new Intl.ListFormat(locale, {
-    style: "long",
-    type: "conjunction",
-  });
+  return withSafeLocale(locale, (safeLocale) => {
+    const formatter = new Intl.ListFormat(safeLocale, {
+      style: "long",
+      type: "conjunction",
+    });
 
-  return parts ? formatter.formatToParts(list) : formatter.format(list);
+    return parts ? formatter.formatToParts(list) : formatter.format(list);
+  });
 }
 
 export function transformMsToReadableString(ms: number): string {
