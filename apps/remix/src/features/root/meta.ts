@@ -1,6 +1,6 @@
 import type { WebSite, WithContext } from "schema-dts";
 
-import { getThemeFromThemeName } from "@gs/theme";
+import { ThemeName, getThemeFromThemeName } from "@gs/theme";
 import type { MetaArgs, MetaDescriptors } from "@gs/types";
 
 import type { RootLoaderData } from ".";
@@ -21,8 +21,24 @@ export default function meta({
   const jobTitle = data?.about?.title;
   const description = "Webfolio of a creator.";
 
-  const theme = getThemeFromThemeName(themeName);
-  const themeColor = theme.bg.default;
+  const themeColor = getThemeFromThemeName(themeName).bg.default;
+  const lightColor = getThemeFromThemeName(ThemeName.Light).bg.default;
+  const darkColor = getThemeFromThemeName(ThemeName.Dark).bg.default;
+  // Follow the OS unless the visitor picked a theme manually.
+  const themeColorMetas: MetaDescriptors = themeName
+    ? [{ name: "theme-color", content: themeColor }]
+    : [
+        {
+          name: "theme-color",
+          content: lightColor,
+          media: "(prefers-color-scheme: light)",
+        },
+        {
+          name: "theme-color",
+          content: darkColor,
+          media: "(prefers-color-scheme: dark)",
+        },
+      ];
   const viewport = [
     "width=device-width",
     "initial-scale=1.0",
@@ -55,7 +71,7 @@ export default function meta({
     { name: "viewport", content: viewport },
     { name: "application-name", content: shortName },
     { name: "apple-mobile-web-app-title", content: shortName },
-    { name: "theme-color", content: themeColor },
+    ...themeColorMetas,
     { name: "msapplication-TileColor", content: themeColor },
     { name: "msapplication-config", content: "/assets/browserconfig.xml" },
 

@@ -9,11 +9,22 @@ export default function InlineTableOfContent({
   ...options
 }: TableOfContentProps): JSX.Element {
   return (
-    <nav className={clsx(className, "list-none")}>
+    <nav aria-label="Table of contents" className={className}>
+      <TocList toc={toc} {...options} />
+    </nav>
+  );
+}
+
+function TocList({
+  toc,
+  ...options
+}: Omit<TableOfContentProps, "className">): JSX.Element {
+  return (
+    <ul className="list-none">
       {toc.map((item) => (
         <TocListItem key={item.id} tocItem={item} {...options} />
       ))}
-    </nav>
+    </ul>
   );
 }
 
@@ -43,7 +54,7 @@ function TocListAccordion({
       <summary className="-indent-4">
         <TocItemLink id={id} activeId={options.activeId} text={text} />
       </summary>
-      <InlineTableOfContent toc={children} {...options} />
+      <TocList toc={children} {...options} />
     </details>
   );
 }

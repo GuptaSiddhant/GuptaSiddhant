@@ -1,28 +1,20 @@
-import {
-  RiGithubFill as GithubIcon,
-  RiLinkedinBoxFill as LinkedinIcon,
-  RiMailLine as MailIcon,
-} from "@remixicon/react";
-
-import { useLoaderData } from "react-router";
-
 import { type AboutInfo } from "@gs/models/about-info.model";
-import type { RootLoaderData } from "@gs/root";
 import { useSearch } from "@gs/search";
-import SearchButton from "@gs/search/SearchButton";
 import type { ThemeName } from "@gs/theme";
-import ThemeToggleButton from "@gs/theme/ThemeToggleButton";
 import type { NavigationLinkProps } from "@gs/types";
 
 import type { NavigationRemoteConfig } from "./service.server";
+import useRootData from "./useRootData";
 
 export interface UseNavigationLinksProps {
   about: AboutInfo;
   navigationRemoteConfig: NavigationRemoteConfig;
   isAuthenticated: boolean;
-  themeName: ThemeName;
+  /** Manual theme choice; `undefined` follows the OS preference. */
+  themeName?: ThemeName;
 }
 
+/** Primary navigation (pages of the site). */
 export const internalNavigationLinks: NavigationLinkProps[] = [
   { id: "about", to: "/about", children: "About", shortcut: ["Shift", "A"] },
   {
@@ -34,22 +26,18 @@ export const internalNavigationLinks: NavigationLinkProps[] = [
   { id: "blog", to: "/blog", children: "Blog", shortcut: ["Shift", "B"] },
 ];
 
-export default function useNavigationLinks(): NavigationLinkProps[] {
-  const { toggleSearchOpen } = useSearch();
-  const { about, themeName } = useLoaderData<RootLoaderData>();
-  const { email, github, linkedin } = about.link || {};
-
+/** Contact and social links (shown in the footer). */
+export function getExternalLinks(
+  link: Partial<AboutInfo["link"]> = {},
+): NavigationLinkProps[] {
+  const { email, github, linkedin } = link ?? {};
   const links: NavigationLinkProps[] = [];
-
-  links.push(...internalNavigationLinks);
-
-  // External
 
   if (github) {
     links.push({
       id: "GitHub",
       to: github,
-      children: <GithubIcon />,
+      children: "GitHub",
       shortcut: ["Shift", "G"],
     });
   }
@@ -58,7 +46,7 @@ export default function useNavigationLinks(): NavigationLinkProps[] {
     links.push({
       id: "LinkedIn",
       to: linkedin,
-      children: <LinkedinIcon />,
+      children: "LinkedIn",
       shortcut: ["Shift", "L"],
     });
   }
@@ -67,24 +55,27 @@ export default function useNavigationLinks(): NavigationLinkProps[] {
     links.push({
       id: "Contact",
       to: email.includes("mailto") ? email : `mailto:${email}`,
-      children: <MailIcon />,
+      children: "Email",
       shortcut: ["Shift", "C"],
     });
   }
 
-  // Buttons
-
-  links.push({
-    id: "Search",
-    onClick: toggleSearchOpen,
-    children: <SearchButton />,
-    shortcut: ["Meta", "K"],
-  });
-
-  links.push({
-    id: "Theme",
-    children: <ThemeToggleButton themeName={themeName} />,
-  });
-
   return links;
+}
+
+/** Everything that has a keyboard shortcut, in one list. */
+export default function useNavigationLinks(): NavigationLinkProps[] {
+  const { toggleSearchOpen } = useSearch();
+  const { about } = useRootData();
+
+  return [
+    ...internalNavigationLinks,
+    ...getExternalLinks(about?.link),
+    {
+      id: "Search",
+      onClick: toggleSearchOpen,
+      children: "Search",
+      shortcut: ["Meta", "K"],
+    },
+  ];
 }

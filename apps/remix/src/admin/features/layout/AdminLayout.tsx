@@ -55,9 +55,9 @@ export default function AdminLayout({
           {header}
         </AdminHeader>
       )}
-      <main className={clsx(className, "relative h-full overflow-y-auto")}>
+      <div className={clsx(className, "relative h-full overflow-y-auto")}>
         {children}
-      </main>
+      </div>
       {footer && (
         <footer
           className={clsx(

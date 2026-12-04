@@ -1,28 +1,20 @@
 import { type LinkDescriptor } from "react-router";
 
-import fontStyles from "@gs/styles/font.css?url";
 import globalStyles from "@gs/styles/global.css?url";
 import prismThemeStyles from "@gs/styles/prism-vscode-dark.css?url";
-import reachMenuButtonStyles from "@gs/styles/reach-menu-button.css?url";
 import tailwindStyles from "@gs/styles/tailwind.css?url";
 
-const stylesheets = [
-  fontStyles,
-  "/theme.css",
-  globalStyles,
-  tailwindStyles,
-  prismThemeStyles,
-  reachMenuButtonStyles,
-];
+const stylesheets = [tailwindStyles, globalStyles, prismThemeStyles];
 
 const FirebaseStoragePreconnectLink: LinkDescriptor = {
   rel: "preconnect",
   href: "https://firebasestorage.googleapis.com",
 };
 
-const bundledFontPreloadLink: LinkDescriptor = {
+/** Primary font: self-hosted Geist variable (swap, preloaded to avoid FOUT). */
+const primaryFontPreloadLink: LinkDescriptor = {
   rel: "preload",
-  href: "/fonts/Nunito.woff2",
+  href: "/fonts/Geist-Variable.woff2",
   type: "font/woff2",
   crossOrigin: "anonymous",
   as: "font",
@@ -58,7 +50,7 @@ export const faviconLinks: LinkDescriptor[] = [
 export default function links(): LinkDescriptor[] {
   return [
     FirebaseStoragePreconnectLink,
-    bundledFontPreloadLink,
+    primaryFontPreloadLink,
     { rel: "manifest", href: "/site.webmanifest" },
     ...faviconLinks,
     ...stylesheets.map((href) => ({ rel: "stylesheet", href })),

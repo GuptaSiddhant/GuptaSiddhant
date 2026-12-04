@@ -4,32 +4,23 @@ import { Link, useNavigate } from "react-router";
 
 import useLongPress from "@gs/hooks/useLongPress";
 
+import useRootData from "./useRootData";
+
+/** The site name; it is also the link home. */
 export default function Logo(): JSX.Element | null {
   const ref = useRef<HTMLAnchorElement>(null);
   const navigate = useNavigate();
+  const { about } = useRootData();
   useLongPress(ref, () => navigate("/admin"));
 
   return (
     <Link
       to="/"
-      className={"select-none overflow-hidden text-ellipsis whitespace-nowrap"}
+      className="select-none overflow-hidden text-ellipsis whitespace-nowrap font-display text-lg font-bold tracking-tight text-text"
       translate="no"
       ref={ref}
     >
-      <span
-        className={
-          "hidden text-xl font-black uppercase leading-normal tracking-widest text-primary sm:block"
-        }
-      >
-        Gupta Siddhant
-      </span>
-      <span
-        className={
-          "text-3xl font-black uppercase leading-none tracking-widest text-primary sm:hidden"
-        }
-      >
-        GS
-      </span>
+      {about?.name || "Gupta Siddhant"}
     </Link>
   );
 }

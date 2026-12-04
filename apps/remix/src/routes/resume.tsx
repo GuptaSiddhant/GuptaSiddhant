@@ -85,7 +85,7 @@ export default function Resume(): JSX.Element {
   };
 
   return (
-    <Section className="mx-auto !grid max-w-5xl grid-cols-1 gap-4 p-4 md:grid-cols-2">
+    <Section className="mx-auto grid! max-w-5xl grid-cols-1 gap-4 p-4 md:grid-cols-2">
       <H1 className="col-span-full">Resume builder</H1>
 
       <form
@@ -120,7 +120,7 @@ export default function Resume(): JSX.Element {
       <iframe
         title="resume-pdf"
         src={resumeUrl}
-        className="aspect-[7/10] w-full"
+        className="aspect-7/10 w-full"
       />
     </Section>
   );

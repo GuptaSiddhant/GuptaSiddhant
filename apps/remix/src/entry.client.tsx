@@ -3,8 +3,8 @@ import { hydrateRoot } from "react-dom/client";
 
 import { HydratedRouter } from "react-router/dom";
 
-global.__IS_SERVER__ = typeof window === "undefined";
-global.__IS_DEV__ = process.env.NODE_ENV === "development";
+globalThis.__IS_SERVER__ = typeof window === "undefined";
+globalThis.__IS_DEV__ = process.env.NODE_ENV === "development";
 
 function hydrate() {
   startTransition(() => {

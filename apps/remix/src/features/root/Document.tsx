@@ -1,11 +1,14 @@
 import { Links, Meta } from "react-router";
-import clsx from "clsx";
+import { LucideProvider } from "lucide-react";
 
-import { type ThemeName, checkIfDarkTheme } from "@gs/theme";
+import type { ThemeName } from "@gs/theme";
+
+import SkipLink from "./SkipLink";
 
 export interface DocumentProps {
   children: React.ReactNode;
   error?: boolean;
+  /** Manual theme choice; omitted to follow `prefers-color-scheme`. */
   themeName?: ThemeName;
 }
 
@@ -14,32 +17,29 @@ export default function Document({
   error,
   themeName,
 }: DocumentProps): JSX.Element | null {
-  const isDarkTheme = checkIfDarkTheme(themeName);
-
   return (
-    <html
-      lang="en"
-      dir="ltr"
-      className={clsx(
-        "m-0 p-0 text-[16px] lg:text-[18px]",
-        isDarkTheme ? "dark" : "light",
-      )}
-    >
+    <html lang="en" dir="ltr" data-theme={themeName}>
       <head>
-        {error ? null : <Meta />}
+        {error ? (
+          <>
+            <meta charSet="utf-8" />
+            <meta
+              name="viewport"
+              content="width=device-width, initial-scale=1"
+            />
+          </>
+        ) : (
+          <Meta />
+        )}
         <Links />
-        {error ? null : <script src={generatePolyfillUrl()} defer />}
       </head>
-      <body className={clsx("m-0 p-0", "bg-default text-default")}>
-        {children}
+      <body>
+        <SkipLink />
+        {/* Default icon size (override with the `size` prop). */}
+        <LucideProvider size={24} strokeWidth={2}>
+          {children}
+        </LucideProvider>
       </body>
     </html>
   );
-}
-
-function generatePolyfillUrl() {
-  const baseUrl = "https://polyfill.io/v3/polyfill.min.js?features=";
-  const features = ["Intl.ListFormat", "Intl.ListFormat.~locale.en"];
-
-  return `${baseUrl}${features.join(",")}`;
 }
