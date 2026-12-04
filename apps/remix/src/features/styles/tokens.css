@@ -1,0 +1,175 @@
+/**
+ * Design tokens.
+ *
+ * Every themed colour is `light-dark(<light>, <dark>)`. The scheme follows
+ * `prefers-color-scheme` by default; `<html data-theme="light|dark">` (set from
+ * the theme cookie) overrides it. Contrast of the key pairs is verified by
+ * `scripts/check-contrast.ts` and `src/features/theme/__tests__/contrast.test.ts`.
+ */
+
+@theme static {
+  /* Neutral scale (zinc) */
+  --neutral-50: #fafafa;
+  --neutral-100: #f4f4f5;
+  --neutral-200: #e4e4e7;
+  --neutral-300: #d4d4d8;
+  --neutral-400: #a1a1aa;
+  --neutral-500: #71717a;
+  --neutral-600: #52525b;
+  --neutral-700: #3f3f46;
+  --neutral-800: #27272a;
+  --neutral-900: #18181b;
+  --neutral-950: #09090b;
+
+  /* Accent scale (indigo) */
+  --accent-200: #c7d2fe;
+  --accent-300: #a5b4fc;
+  --accent-400: #818cf8;
+  --accent-600: #4f46e5;
+  --accent-700: #4338ca;
+  --accent-800: #3730a3;
+
+  /* Semantic colours */
+  --color-canvas: light-dark(var(--neutral-50), var(--neutral-950));
+  --color-surface: light-dark(#ffffff, var(--neutral-900));
+  --color-surface-2: light-dark(var(--neutral-100), var(--neutral-800));
+  --color-surface-3: light-dark(var(--neutral-200), var(--neutral-700));
+  --color-inverse: light-dark(var(--neutral-900), var(--neutral-50));
+
+  --color-text: light-dark(var(--neutral-900), var(--neutral-50));
+  --color-text-muted: light-dark(var(--neutral-700), var(--neutral-300));
+  --color-text-subtle: light-dark(var(--neutral-600), var(--neutral-400));
+
+  --color-line: light-dark(var(--neutral-200), var(--neutral-800));
+  --color-line-strong: light-dark(var(--neutral-500), var(--neutral-500));
+
+  --color-accent: light-dark(var(--accent-700), var(--accent-300));
+  --color-accent-strong: light-dark(var(--accent-800), var(--accent-200));
+  --color-accent-solid: light-dark(var(--accent-700), var(--accent-400));
+  --color-on-accent: light-dark(#ffffff, var(--neutral-950));
+  --color-focus: light-dark(var(--accent-600), var(--accent-400));
+
+  --color-danger: light-dark(#b91c1c, #f87171);
+  --color-danger-solid: light-dark(#b91c1c, #f87171);
+  --color-on-danger: light-dark(#ffffff, var(--neutral-950));
+  --color-success: light-dark(#15803d, #4ade80);
+  --color-success-solid: light-dark(#15803d, #4ade80);
+  --color-on-success: light-dark(#ffffff, var(--neutral-950));
+
+  /* Tag / badge palettes: tinted surface + readable foreground */
+  --color-tag-blue-bg: light-dark(#e0f2fe, #082f49);
+  --color-tag-blue-fg: light-dark(#075985, #bae6fd);
+  --color-tag-purple-bg: light-dark(#f3e8ff, #3b0764);
+  --color-tag-purple-fg: light-dark(#6b21a8, #e9d5ff);
+  --color-tag-green-bg: light-dark(#dcfce7, #052e16);
+  --color-tag-green-fg: light-dark(#166534, #bbf7d0);
+  --color-tag-orange-bg: light-dark(#ffedd5, #431407);
+  --color-tag-orange-fg: light-dark(#9a3412, #fed7aa);
+  --color-tag-red-bg: light-dark(#fee2e2, #450a0a);
+  --color-tag-red-fg: light-dark(#991b1b, #fecaca);
+
+  /* Typography */
+  --font-sans:
+    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-monospace: var(--font-mono);
+
+  /* Modular type scale, ratio 1.25 (major third) from 1rem */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.25;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.953rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.441rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3.052rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 3.815rem;
+  --text-5xl--line-height: 1.05;
+
+  /* Spacing base (Tailwind multiplies this: p-4 = 1rem) */
+  --spacing: 0.25rem;
+
+  /* Radius */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* Elevation */
+  --shadow-color: light-dark(rgb(24 24 27 / 0.12), rgb(0 0 0 / 0.6));
+  --shadow-xs: 0 1px 2px 0 var(--shadow-color);
+  --shadow-sm: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow-md: 0 4px 10px -2px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  --shadow-lg: 0 12px 24px -6px var(--shadow-color), 0 4px 8px -4px var(--shadow-color);
+  --drop-shadow-icon: 0 2px 4px rgb(0 0 0 / 0.5);
+
+  /* Layout */
+  --container-xxs: 15rem;
+  --breakpoint-xs: 25rem;
+  --breakpoint-2xl: 106.25rem;
+  --breakpoint-3xl: 137.5rem;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-appear: appear 0.2s ease-in;
+  --animate-appear-btt: appear-btt 0.2s linear;
+  --animate-appear-rtl: appear-rtl 0.2s ease-out;
+  --animate-disappear-ltr: disappear-ltr 0.2s ease-in;
+
+  @keyframes appear {
+    0% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes appear-btt {
+    0% {
+      transform: translateY(50%);
+      opacity: 0.5;
+    }
+  }
+  @keyframes appear-rtl {
+    0% {
+      transform: translateX(10%);
+      opacity: 0.5;
+    }
+  }
+  @keyframes disappear-ltr {
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+}
+
+/* Non-utility tokens */
+:root {
+  --content-width: 72rem;
+  --content-width-narrow: 46rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --header-height: 4rem;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
