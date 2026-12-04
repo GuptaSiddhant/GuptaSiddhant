@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { createDb, migrateDb, queryIndex, schema, type Db } from "../index.ts";
+import { queryIndex, schema, type Db } from "../index.ts";
+import { createNodeDb, migrateDb } from "../node.ts";
 import {
   importData,
   readBackupFile,
@@ -22,7 +23,7 @@ let db: Db;
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "gs-db-"));
-  db = createDb({ url: `file:${join(dir, "test.db")}` });
+  db = createNodeDb({ url: `file:${join(dir, "test.db")}` });
   await migrateDb(db);
 });
 

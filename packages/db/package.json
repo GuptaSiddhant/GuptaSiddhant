@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
+    "./node": "./src/node.ts",
     "./migrate": "./src/migrate/index.ts"
   },
   "scripts": {
@@ -17,7 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "engines": {
-    "node": ">=22.22.0"
+    "node": "24.x"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
