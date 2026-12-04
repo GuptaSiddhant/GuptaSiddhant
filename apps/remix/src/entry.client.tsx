@@ -3,8 +3,10 @@ import { hydrateRoot } from "react-dom/client";
 
 import { HydratedRouter } from "react-router/dom";
 
-global.__IS_SERVER__ = typeof window === "undefined";
-global.__IS_DEV__ = process.env.NODE_ENV === "development";
+// `globalThis`, not `global`: `global` does not exist in browsers, and throwing
+// here aborts hydration so no client-side interaction (menus included) works.
+globalThis.__IS_SERVER__ = typeof window === "undefined";
+globalThis.__IS_DEV__ = process.env.NODE_ENV === "development";
 
 function hydrate() {
   startTransition(() => {
