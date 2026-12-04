@@ -1,4 +1,4 @@
-import { RiFolder3Fill as FolderIcon } from "@remixicon/react";
+import { Folder as FolderIcon } from "lucide-react";
 
 import { DeleteIcon } from "@gs/icons";
 import Action from "@gs/ui/Action";

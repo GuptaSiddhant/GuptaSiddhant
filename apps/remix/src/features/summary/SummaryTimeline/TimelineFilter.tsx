@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { RiFilter3Line as FilterIcon } from "@remixicon/react";
+import { ListFilter as FilterIcon } from "lucide-react";
 
 import { Form, useSubmit } from "react-router";
 

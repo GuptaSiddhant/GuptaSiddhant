@@ -147,7 +147,7 @@ function StorageFilePreview(file: StorageFile): JSX.Element | null {
           "max-w-lg object-contain",
           type === FileType.Video && "aspect-video w-full",
           [FileType.Pdf, FileType.Text, FileType.Code].includes(type) &&
-            "aspect-[2/3] w-full",
+            "aspect-2/3 w-full",
         )}
       />
     </Accordion>

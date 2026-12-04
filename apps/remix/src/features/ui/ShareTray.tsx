@@ -1,9 +1,10 @@
+import { Share2 as ShareIcon } from "lucide-react";
+
 import {
-  RiFacebookCircleFill as FacebookIcon,
-  RiLinkedinBoxFill as LinkedInIcon,
-  RiShareBoxLine as ShareIcon,
-  RiTwitterFill as TweetIcon,
-} from "@remixicon/react";
+  FacebookIcon,
+  LinkedinIcon as LinkedInIcon,
+  XIcon as TweetIcon,
+} from "@gs/icons/BrandIcons";
 
 import Button, { CopyButton } from "./Button";
 import { ExternalLink } from "./Link";

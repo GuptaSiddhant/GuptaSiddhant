@@ -250,7 +250,7 @@ function FilterForm({
         <FormLabel
           label="Message"
           className="text-sm flex-1"
-          labelClassName="!flex-initial"
+          labelClassName="flex-initial!"
           htmlFor={messageInputId}
         >
           <InputWithRef

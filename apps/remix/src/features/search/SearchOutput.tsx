@@ -144,13 +144,13 @@ function SearchOutputPreview({
         <img
           src={heroImageUrl}
           alt={id}
-          className="mb-4 aspect-video min-h-[200px] w-full overflow-hidden rounded object-cover"
+          className="mb-4 aspect-video min-h-[200px] w-full overflow-hidden rounded-sm object-cover"
         />
       ) : iconUrl ? (
         <img
           src={iconUrl}
           alt={id}
-          className="mb-4 min-h-[4rem] w-16 overflow-hidden rounded bg-inverse object-cover"
+          className="mb-4 min-h-[4rem] w-16 overflow-hidden rounded-sm bg-inverse object-cover"
         />
       ) : null}
       <div className="text-2xl font-bold">{title}</div>

@@ -83,7 +83,7 @@ function AccordionSummary({
         className={clsx(
           "inline-flex items-center gap-2",
           leadingElement ? "justify-between" : "justify-start",
-          alwaysOpen ? "w-full" : "w-[calc(100%_-_1rem)] pl-1",
+          alwaysOpen ? "w-full" : "w-[calc(100%-1rem)] pl-1",
         )}
       >
         <div className="flex-1">{children}</div>

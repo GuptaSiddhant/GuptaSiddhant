@@ -6,10 +6,7 @@ import {
   useLoaderData,
   useRouteError,
 } from "react-router";
-import {
-  RiDeleteBin2Fill as ClearIcon,
-  RiRefreshFill as RefreshIcon,
-} from "@remixicon/react";
+import { Trash2 as ClearIcon, RefreshCw as RefreshIcon } from "lucide-react";
 
 import { DeleteIcon } from "@gs/icons";
 import { authenticateRoute } from "@gs/service/auth.server";

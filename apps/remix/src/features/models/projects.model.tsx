@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { RiArtboardLine as ProjectsIcon } from "@remixicon/react";
+import { Frame as ProjectsIcon } from "lucide-react";
 
 import type { SummaryItem } from "@gs/summary";
 import type { Gallery } from "@gs/types";
@@ -22,8 +22,8 @@ export const model: ModelObjectType = {
 };
 
 export const styling: ModelStyling = {
-  bg: clsx("bg-green-500"),
-  text: clsx("text-green-600"),
+  bg: clsx("bg-green-700"),
+  text: clsx("text-tag-green-fg"),
   border: clsx("border-green-500"),
   borderHocus: clsx("group-hocus:border-green-500 selected:border-green-500"),
   icon: <ProjectsIcon />,

@@ -7,8 +7,8 @@ interface SupportedLanguageProperties {
   className?: string;
 }
 
-const javascriptClassName = clsx("bg-yellow-400 dark:bg-yellow-700");
-const typescriptClassName = clsx("bg-blue-300 dark:bg-blue-700");
+const javascriptClassName = clsx("bg-yellow-300 text-neutral-950");
+const typescriptClassName = clsx("bg-sky-300 text-neutral-950");
 
 export const supportedLanguages: SupportedLanguageProperties[] = [
   { lang: "markup" },

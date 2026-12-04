@@ -1,10 +1,10 @@
 import clsx from "clsx";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import {
-  RiArrowLeftLine as BackIcon,
-  RiErrorWarningLine as ErrorIcon,
-  RiHashtag as HashIcon,
-} from "@remixicon/react";
+  ArrowLeft as BackIcon,
+  CircleAlert as ErrorIcon,
+  Hash as HashIcon,
+} from "lucide-react";
 
 import { Link } from "react-router";
 

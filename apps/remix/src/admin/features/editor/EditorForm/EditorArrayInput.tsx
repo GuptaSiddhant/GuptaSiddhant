@@ -35,7 +35,7 @@ export default function EditorArrayInput(
       data={data.toString()}
       model={itemModel}
       placeholder={`Comma separated values (${itemModel.type})`}
-      className="!col-span-full"
+      className="col-span-full!"
       required={required}
     />
   );

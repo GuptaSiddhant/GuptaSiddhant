@@ -17,7 +17,7 @@ export default function AdminDashboard({
 }: AdminDashboardProps): JSX.Element | null {
   return (
     <div className="h-full w-full flex-col gap-4 p-4 flex-center">
-      <div className="m-4 [&>*]:scale-[2]">{icon}</div>
+      <div className="m-4 *:scale-[2]">{icon}</div>
       <Caption className="w-full pb-4 text-center">{title}</Caption>
       {children}
     </div>

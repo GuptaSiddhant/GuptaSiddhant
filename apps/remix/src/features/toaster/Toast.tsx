@@ -6,7 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { RiCloseCircleLine as CloseIcon } from "@remixicon/react";
+import { CircleX as CloseIcon } from "lucide-react";
 
 import useAnimationFrame from "@gs/hooks/useAnimationFrame";
 import invariant from "@gs/utils/invariant";
@@ -48,7 +48,7 @@ export default function Toast(toast: ToastProps): JSX.Element {
         id={`toast-${id}`}
         className={clsx(
           className,
-          "relative w-full overflow-hidden rounded border bg-secondary shadow-xl",
+          "relative w-full overflow-hidden rounded-sm border bg-secondary shadow-xl",
           dismissed ? "animate-disappear-ltr" : "animate-appear-rtl",
           getClassNameForToastVariant(variant),
         )}
@@ -108,7 +108,7 @@ function DismissToastButton({
 
   return (
     <button type="button" onClick={() => dismissToast(id)}>
-      {children || <CloseIcon className="fill-red-300" />}
+      {children || <CloseIcon className="text-danger" />}
       <span className="sr-only">Dismiss toast</span>
     </button>
   );

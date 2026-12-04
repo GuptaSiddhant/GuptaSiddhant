@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { RiQuillPenLine as BlogIcon } from "@remixicon/react";
+import { PenLine as BlogIcon } from "lucide-react";
 
 import type { SummaryItem } from "@gs/summary";
 import type { Gallery } from "@gs/types";
@@ -18,8 +18,8 @@ export const model: ModelObjectType = {
 };
 
 export const styling: ModelStyling = {
-  bg: clsx("bg-blue-500"),
-  text: clsx("text-blue-500"),
+  bg: clsx("bg-blue-700"),
+  text: clsx("text-tag-blue-fg"),
   border: clsx("border-blue-500"),
   borderHocus: clsx("group-hocus:border-blue-500 selected:border-blue-500"),
   icon: <BlogIcon />,

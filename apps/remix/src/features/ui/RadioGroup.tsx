@@ -24,7 +24,7 @@ export default function RadioGroup({
       name={name}
       className={clsx(
         className,
-        "overflow-hidden rounded",
+        "overflow-hidden rounded-sm",
         "outline-1 outline-black focus-within:outline",
       )}
     >
