@@ -22,10 +22,10 @@ import { getAuthUser } from "@gs/service/auth.server";
 import { getPwaFromRequest } from "@gs/service/pwa.server";
 import { getThemeFromRequest } from "@gs/theme/cookie.server";
 import type { ShouldRevalidateFunctionArgs } from "@gs/types";
+import { sanitizeLocale } from "@gs/utils/locale";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const locale =
-    request.headers.get("Accept-Language")?.split(",")[0] || "en-GB";
+  const locale = sanitizeLocale(request.headers.get("Accept-Language"));
 
   const [about, navigationRemoteConfig, authUser, themeName, isPwa] =
     await Promise.all([

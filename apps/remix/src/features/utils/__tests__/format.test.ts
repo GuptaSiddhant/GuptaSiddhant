@@ -17,6 +17,43 @@ import {
   transformMsToReadableString,
 } from "../format";
 
+describe.concurrent("Locale-safe formatting", () => {
+  const date = new Date(2020, 3, 10, 10, 25, 30);
+  const invalidLocales = ["*", "", "xx-invalid!!", undefined];
+
+  test.each(invalidLocales)(
+    "formatDate does not throw for locale %s",
+    (locale) => {
+      expect(formatDate(date, { locale })).toBe("10 April 2020");
+    },
+  );
+
+  test.each(invalidLocales)(
+    "formatDateTime does not throw for locale %s",
+    (locale) => {
+      expect(formatDateTime(date, { locale })).toBe("10/04/2020, 10:25:30");
+    },
+  );
+
+  test.each(invalidLocales)(
+    "formatTime does not throw for locale %s",
+    (locale) => {
+      expect(() => formatTime(date, locale)).not.toThrow();
+    },
+  );
+
+  test.each(invalidLocales)(
+    "formatList does not throw for locale %s",
+    (locale) => {
+      expect(formatList(["a", "b"], false, locale)).toBe("a and b");
+    },
+  );
+
+  test("formatDate uses fi-FI when provided a valid locale", () => {
+    expect(formatDate(date, { locale: "fi-FI" })).toBe("10. huhtikuuta 2020");
+  });
+});
+
 describe.concurrent("Formatting date-time", () => {
   const date = new Date(2020, 3, 10, 10, 25, 30);
 

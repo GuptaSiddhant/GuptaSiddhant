@@ -123,7 +123,7 @@ function HeadingWrapper({
   headingClassName?: string;
   headingRef?: React.Ref<HTMLHeadingElement>;
 }): JSX.Element | null {
-  const uid = id || generateHeadingId(children?.toString() || "");
+  const uid = id || generateHeadingId(children);
 
   return (
     <Component

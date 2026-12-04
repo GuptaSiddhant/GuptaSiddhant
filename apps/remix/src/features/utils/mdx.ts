@@ -1,9 +1,36 @@
+import { type ReactNode, isValidElement } from "react";
+
 import { DEFAULT_TOC_MAX_LEVEL } from "@gs/constants";
 import { type TocItem } from "@gs/ui/TableOfContent/types";
 import { toKebabCase } from "@gs/utils/format";
 
-export function generateHeadingId(children: string | number): string {
-  return toKebabCase(children.toString());
+/**
+ * Recursively collects the plain text of React children, skipping non-text
+ * nodes (e.g. components with no children) instead of stringifying them.
+ */
+export function getTextContent(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === "boolean") {
+    return "";
+  }
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return (node as ReactNode[]).map((child) => getTextContent(child)).join("");
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return getTextContent(node.props.children);
+  }
+
+  return "";
+}
+
+export function generateHeadingId(children: ReactNode): string {
+  return toKebabCase(getTextContent(children))
+    .replace(/[^\p{L}\p{N}\s-]+/gu, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 export function transformContentToMdx(content?: string): string | undefined {
