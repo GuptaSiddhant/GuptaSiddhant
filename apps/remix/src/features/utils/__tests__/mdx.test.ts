@@ -1,8 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { createElement } from "react";
+
 import {
   extractTocFromMdx,
   generateHeadingId,
+  getTextContent,
   transformContentToMdx,
 } from "../mdx";
 
@@ -13,6 +16,47 @@ describe.concurrent("generateHeadingId", () => {
 
   test("should extract kebab-case id from number", () => {
     expect(generateHeadingId(10)).toBe("10");
+  });
+
+  test("should ignore React elements and stray punctuation in children", () => {
+    const Changing = () => null;
+    const children = [
+      "I bring designs to life on screen, ",
+      createElement(Changing, { texts: ["a", "b"] }),
+      "",
+    ];
+
+    expect(generateHeadingId(children)).toBe(
+      "i-bring-designs-to-life-on-screen",
+    );
+  });
+
+  test("should never produce [object Object] or commas", () => {
+    const id = generateHeadingId([
+      "Hello, ",
+      createElement("strong", null, "big"),
+      " world!",
+    ]);
+
+    expect(id).toBe("hello-big-world");
+    expect(id).not.toMatch(/object|,/);
+  });
+});
+
+describe.concurrent("getTextContent", () => {
+  test("collects text recursively from nested elements", () => {
+    const node = createElement(
+      "p",
+      null,
+      "Hi ",
+      createElement("em", null, "there ", createElement("b", null, "you")),
+    );
+
+    expect(getTextContent(node)).toBe("Hi there you");
+  });
+
+  test("ignores null, undefined and boolean children", () => {
+    expect(getTextContent([null, undefined, false, "a", true, 1])).toBe("a1");
   });
 });
 
