@@ -43,32 +43,33 @@ function MobileNavigation({
   externalLinks,
   buttons,
 }: NavProps): JSX.Element | null {
-  const actions: MenuActionProps[] = useMemo(() => {
-    const actionsFromInternalLinks: MenuActionProps[] = internalLinks.map(
-      ({ id, to = "#", children }) => ({
+  const actions: MenuActionProps[] = useMemo(
+    () =>
+      internalLinks.map(({ id, to = "#", children }) => ({
         id,
         to,
         children,
-      }),
-    );
+      })),
+    [internalLinks],
+  );
 
-    const actionsFromExternalLinks: MenuActionProps = {
-      id: "external",
-      onSelect: () => {},
-      children: <ExternalLinksList links={externalLinks} />,
-    };
-
-    return [...actionsFromInternalLinks, actionsFromExternalLinks];
-  }, [internalLinks, externalLinks]);
-
-  if (actions.length === 0) {
+  if (actions.length === 0 && externalLinks.length === 0) {
     return null;
   }
 
   return (
     <nav className="flex gap-4 md:hidden">
       <ButtonsList buttons={buttons} />
-      <Menu actions={actions}>
+      <Menu
+        actions={actions}
+        footer={
+          externalLinks.length > 0 ? (
+            <div className="border-t border-gray-500 px-4 py-2">
+              <ExternalLinksList links={externalLinks} />
+            </div>
+          ) : null
+        }
+      >
         <NavMenuIcon aria-label="Nav menu" />
       </Menu>
     </nav>
