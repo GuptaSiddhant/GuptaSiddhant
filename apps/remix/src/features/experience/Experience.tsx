@@ -87,7 +87,11 @@ export default function Experience({
       </header>
 
       {roles.length > 0 || earlier.length > 0 ? (
-        <SheetSection index={numberOf(0)} label="Career" heading="Engineering roles">
+        <SheetSection
+          index={numberOf(0)}
+          label="Career"
+          heading="Engineering roles"
+        >
           {roles.length > 0 ? (
             <ol className="timeline">
               {roles.map((role) => (
@@ -138,7 +142,11 @@ export default function Experience({
       ) : null}
 
       {skills.length > 0 ? (
-        <SheetSection index={numberOf(1)} label="Skills" heading="What I work with">
+        <SheetSection
+          index={numberOf(1)}
+          label="Skills"
+          heading="What I work with"
+        >
           <dl className="skills">
             {skills.map(({ label, items }) => (
               <div key={label}>
