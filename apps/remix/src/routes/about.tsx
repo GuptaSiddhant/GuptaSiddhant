@@ -4,7 +4,7 @@ import {
   data,
   useLoaderData,
 } from "react-router";
-import { RiFileUserLine as ResumeIcon } from "@remixicon/react";
+import { FileUser as ResumeIcon } from "lucide-react";
 
 import { ModelName } from "@gs/models";
 import type { AboutInfo } from "@gs/models/about-info.model";

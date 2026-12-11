@@ -6,7 +6,7 @@ import {
   useLoaderData,
   useRouteError,
 } from "react-router";
-import { RiRestartLine as RefetchIcon } from "@remixicon/react";
+import { RotateCw as RefetchIcon } from "lucide-react";
 
 import { UserRole } from "@gs/models/users.model";
 import { authenticateRoute } from "@gs/service/auth.server";

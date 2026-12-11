@@ -5,10 +5,10 @@ import {
   forwardRef,
 } from "react";
 import {
-  RiFileCopyLine as CopyIcon,
-  RiFullscreenExitLine as FullscreenExitIcon,
-  RiFullscreenLine as FullscreenEnterIcon,
-} from "@remixicon/react";
+  Copy as CopyIcon,
+  Minimize as FullscreenExitIcon,
+  Maximize as FullscreenEnterIcon,
+} from "lucide-react";
 
 import useCopy from "@gs/hooks/useCopy";
 
@@ -30,7 +30,7 @@ export default function Button({
       ref={buttonRef}
       className={clsx(
         "flex items-center gap-2",
-        "cursor-pointer rounded",
+        "cursor-pointer rounded-sm",
         className,
       )}
     />
@@ -54,7 +54,7 @@ export function PrimaryButton(props: ButtonProps): JSX.Element | null {
       className={clsx(
         props.className,
         "flex h-10 items-center px-4 disabled:cursor-not-allowed disabled:opacity-50 ",
-        "bg-link text-inverse hocus:enabled:opacity-90",
+        "bg-accent-solid text-on-accent hocus:enabled:opacity-90",
       )}
     />
   );
@@ -75,7 +75,7 @@ export function SecondaryButton(props: ButtonProps): JSX.Element | null {
 }
 
 export const fabClassName = clsx(
-  "bg-default text-tertiary hocus:text-secondary p-2 text-sm rounded z-popover fixed m-1",
+  "bg-surface text-text-muted shadow-md border border-line hocus:text-text p-2 text-sm rounded-md z-popover fixed m-1",
 );
 export const fabBottomLeftClassName = clsx(
   fabClassName,
@@ -102,10 +102,11 @@ export function CopyButton({
   return isAvailable ? (
     <Button
       title={copied ? "Copied to clipboard" : "Click to copy"}
+      aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
       onClick={copy}
       className={clsx(className, "select-none")}
     >
-      {copied ? "✅" : <CopyIcon size={"1em"} />}
+      {copied ? "✅" : <CopyIcon size="1em" aria-hidden="true" />}
     </Button>
   ) : null;
 }
@@ -122,6 +123,7 @@ export function FullscreenButton({
   return (
     <Button
       title={isFullscreen ? "Exit fullscreen" : "Go fullscreen"}
+      aria-label={isFullscreen ? "Exit fullscreen" : "Go fullscreen"}
       onClick={(e) => {
         e.preventDefault();
         toggleFullscreen();

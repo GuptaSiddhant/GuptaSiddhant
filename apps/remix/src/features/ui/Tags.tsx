@@ -49,7 +49,7 @@ function Tag({ className, ...props }: BaseProps) {
       {...props}
       className={clsx(
         tagCommonStyle,
-        "rounded",
+        "rounded-sm",
         "border-2 border-divider py-0 px-1",
         className,
       )}
@@ -66,7 +66,7 @@ function TagButton({
       {...props}
       className={clsx(
         tagCommonStyle,
-        "rounded px-2 py-1",
+        "rounded-sm px-2 py-1",
         "bg-quaternary active:bg-tertiary hocus:bg-disabled",
         className,
       )}
@@ -95,7 +95,7 @@ function TagCheckbox({
         htmlFor={htmlId}
         className={clsx(
           tagCommonStyle,
-          "cursor-pointer rounded-sm px-2 py-1",
+          "cursor-pointer rounded-xs px-2 py-1",
           "peer-checked:bg-quaternary bg-secondary",
           "hocus:bg-tertiary peer-checked:hocus:bg-disabled",
           "peer-hocus:ring-4",

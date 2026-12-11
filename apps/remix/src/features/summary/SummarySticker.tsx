@@ -14,7 +14,11 @@ export default function SummarySticker({
   );
 
   if (draft) {
-    return <div className={clsx(styleClassName, "bg-black")}>Draft</div>;
+    return (
+      <div className={clsx(styleClassName, "bg-neutral-900 text-white")}>
+        Draft
+      </div>
+    );
   }
 
   if (featured) {
@@ -22,7 +26,7 @@ export default function SummarySticker({
       <div
         className={clsx(
           styleClassName,
-          styling?.bg || "bg-black",
+          styling?.bg || "bg-neutral-900",
           "text-white",
         )}
       >

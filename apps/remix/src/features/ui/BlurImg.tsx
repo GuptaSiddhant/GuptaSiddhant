@@ -44,7 +44,7 @@ export default function BlurImg({ src, alt, hash, parentRef }: BlurImgProps) {
         key={src}
         src={src}
         alt={alt}
-        className="h-full min-h-[50vh] w-full rounded-md object-cover relative z-[1]"
+        className="h-full min-h-[50vh] w-full rounded-md object-cover relative z-1"
       />
     </>
   );

@@ -1,30 +1,37 @@
-import darkThemeColors from "./theme-dark";
-import lightThemeColors from "./theme-light";
-import { generateCSSValue } from "./utils";
-
+/**
+ * Theme handling.
+ *
+ * By default the site follows `prefers-color-scheme` (CSS only, no cookie).
+ * A manual choice is stored in the `__gs_theme` cookie and rendered as
+ * `<html data-theme="light|dark">`, which overrides the OS preference.
+ * The colour tokens themselves live in `styles/tokens.css`.
+ */
 export enum ThemeName {
   Dark = "dark",
   Light = "light",
 }
 
+/** Used where a single fixed theme is needed (social image, manifest). */
 export const DEFAULT_THEME = ThemeName.Dark;
 
-export default function getCSSForThemeName(themeName?: ThemeName) {
-  return generateCSSValue(getThemeFromThemeName(themeName));
-}
+/** Canvas / surface colours, mirrored from `styles/tokens.css` (tested). */
+const themeColors = {
+  [ThemeName.Light]: { canvas: "#fafafa", surface: "#ffffff", fg: "#18181b" },
+  [ThemeName.Dark]: { canvas: "#09090b", surface: "#18181b", fg: "#fafafa" },
+} as const;
 
 export function getThemeFromThemeName(themeName?: ThemeName) {
-  switch (themeName) {
-    case ThemeName.Light:
-      return lightThemeColors;
-    case ThemeName.Dark:
-    default:
-      return darkThemeColors;
-  }
+  const { canvas, surface, fg } =
+    themeColors[
+      themeName === ThemeName.Light ? ThemeName.Light : ThemeName.Dark
+    ];
+
+  return {
+    text: { default: fg },
+    bg: { default: canvas, primary: surface },
+  };
 }
 
-export function checkIfDarkTheme(name?: ThemeName) {
-  return name !== ThemeName.Light;
+export function isThemeName(value: unknown): value is ThemeName {
+  return value === ThemeName.Dark || value === ThemeName.Light;
 }
-
-export type { ThemeColors } from "./utils";

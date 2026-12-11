@@ -1,13 +1,13 @@
 import {
-  RiAdminFill as AdminIcon,
-  RiDatabase2Fill as CacheIcon,
-  RiEditBoxFill as EditorIcon,
-  RiHardDrive2Fill as StorageIcon,
-  RiListSettingsFill as LogsIcon,
-  RiLogoutCircleRLine as LogoutIcon,
-  RiSettings3Fill as SettingsIcon,
-  RiTerminalWindowFill as GraphQLIcon,
-} from "@remixicon/react";
+  ShieldUser as AdminIcon,
+  Database as CacheIcon,
+  SquarePen as EditorIcon,
+  HardDrive as StorageIcon,
+  ScrollText as LogsIcon,
+  LogOut as LogoutIcon,
+  Settings as SettingsIcon,
+  SquareTerminal as GraphQLIcon,
+} from "lucide-react";
 
 import AdminRegistry from "./registry";
 import type { AdminAction, AdminApp } from "./types";

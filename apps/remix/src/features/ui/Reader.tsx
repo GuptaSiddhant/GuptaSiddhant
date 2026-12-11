@@ -33,15 +33,15 @@ export default function Reader({
         !!(leftColumn || rightColumn) && "md:grid-cols-[max-content_1fr]",
       )}
     >
-      <aside className={clsx("z-[10] text-sm")}>
+      <aside className={clsx("z-10 text-sm")}>
         <div className={asideClassName}>{leftColumn}</div>
       </aside>
 
-      <main className={clsx(className, "w-full px-4 sm:mx-auto")}>
+      <div className={clsx(className, "w-full px-4 sm:mx-auto")}>
         {children}
-      </main>
+      </div>
 
-      <aside className={clsx("z-[10] text-sm md:col-span-2 xl:col-span-1")}>
+      <aside className={clsx("z-10 text-sm md:col-span-2 xl:col-span-1")}>
         <div className={asideClassName}>{rightColumn}</div>
       </aside>
     </section>

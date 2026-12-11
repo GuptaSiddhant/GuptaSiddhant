@@ -35,7 +35,7 @@ export default function FormLabel({
         vertical
           ? "flex-col"
           : [
-              "min-h-input flex-row items-center gap-1 rounded px-2 text-base",
+              "min-h-input flex-row items-center gap-1 rounded-sm px-2 text-base",
               styleClassName,
             ],
       )}
@@ -57,7 +57,7 @@ export default function FormLabel({
         <div
           className={clsx(
             styleClassName,
-            "flex h-full min-h-input items-center gap-1 rounded text-base",
+            "flex h-full min-h-input items-center gap-1 rounded-sm text-base",
           )}
         >
           {children}

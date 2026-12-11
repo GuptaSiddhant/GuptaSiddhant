@@ -1,209 +1,94 @@
-import { Fragment, useId, useMemo } from "react";
-import { RiMenu3Line as NavMenuIcon } from "@remixicon/react";
+import clsx from "clsx";
+import { Menu, X } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 
 import { NavLink } from "react-router";
 
-import type { NavigationLinkProps } from "@gs/types";
-import Menu, { type MenuActionProps } from "@gs/ui/Menu";
-import { isExternalLink } from "@gs/utils/navigation";
+import { useSearch } from "@gs/search";
+import SearchButton from "@gs/search/SearchButton";
+import ThemeToggleButton from "@gs/theme/ThemeToggleButton";
 
-import useNavigationLinks from "./useNavigationLinks";
+import { internalNavigationLinks } from "./useNavigationLinks";
 
-export default function Navigation(): JSX.Element | null {
-  const links = useNavigationLinks();
+const iconButtonClassName =
+  "flex-center size-10 rounded-md text-text-muted hover:bg-surface-2 hover:text-text";
 
-  if (links.length === 0) {
-    return null;
-  }
+/**
+ * Primary navigation: a `<nav>` landmark with a plain list of links. Below the
+ * `md` breakpoint the list collapses behind a disclosure button
+ * (`aria-expanded` / `aria-controls`); the current page is `aria-current`.
+ */
+export default function Navigation(): JSX.Element {
+  const listId = useId();
+  const [isOpen, setIsOpen] = useState(false);
+  const { toggleSearchOpen } = useSearch();
 
-  const internalLinks = links.filter(
-    (link) => link.to && !isExternalLink(link.to.toString()) && !link.external,
-  );
-  const externalLinks = links.filter(
-    (link) => (link.to && isExternalLink(link.to.toString())) || link.external,
-  );
-  const buttons = links.filter((link) => !link.to);
-
-  return (
-    <>
-      <DesktopNavigation {...{ internalLinks, externalLinks, buttons }} />
-      <MobileNavigation {...{ internalLinks, externalLinks, buttons }} />
-    </>
-  );
-}
-
-interface NavProps {
-  internalLinks: Array<NavigationLinkProps>;
-  externalLinks: Array<NavigationLinkProps>;
-  buttons: Array<NavigationLinkProps>;
-}
-
-function MobileNavigation({
-  internalLinks,
-  externalLinks,
-  buttons,
-}: NavProps): JSX.Element | null {
-  const actions: MenuActionProps[] = useMemo(
-    () =>
-      internalLinks.map(({ id, to = "#", children }) => ({
-        id,
-        to,
-        children,
-      })),
-    [internalLinks],
-  );
-
-  if (actions.length === 0 && externalLinks.length === 0) {
-    return null;
-  }
+  // Close on Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   return (
-    <nav className="flex gap-4 md:hidden">
-      <ButtonsList buttons={buttons} />
-      <Menu
-        actions={actions}
-        footer={
-          externalLinks.length > 0 ? (
-            <div className="border-t border-gray-500 px-4 py-2">
-              <ExternalLinksList links={externalLinks} />
-            </div>
-          ) : null
-        }
+    <div className="flex items-center gap-1">
+      <nav aria-label="Main" className="md:order-first">
+        <button
+          type="button"
+          className={clsx(iconButtonClassName, "md:hidden")}
+          aria-expanded={isOpen}
+          aria-controls={listId}
+          aria-label="Menu"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+
+        <ul
+          id={listId}
+          className={clsx(
+            "items-center gap-1",
+            // Mobile: a panel under the header. Desktop: inline.
+            "max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:border-b max-md:bg-canvas max-md:p-[var(--gutter)] max-md:shadow-md",
+            isOpen ? "max-md:flex" : "max-md:hidden",
+            "md:flex",
+          )}
+        >
+          {internalNavigationLinks.map(({ id, to, children }) => (
+            <li key={id}>
+              <NavLink
+                to={to!}
+                prefetch="intent"
+                onClick={() => setIsOpen(false)}
+                className={({ isActive }) =>
+                  clsx(
+                    "block rounded-md px-3 py-2 text-base font-medium",
+                    isActive
+                      ? "bg-surface-2 text-text"
+                      : "text-text-muted hover:bg-surface-2 hover:text-text",
+                  )
+                }
+              >
+                {children}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        className={iconButtonClassName}
+        aria-label="Search"
+        onClick={toggleSearchOpen}
       >
-        <NavMenuIcon aria-label="Nav menu" />
-      </Menu>
-    </nav>
-  );
-}
+        <SearchButton />
+      </button>
 
-function DesktopNavigation({
-  internalLinks,
-  externalLinks,
-  buttons,
-}: NavProps): JSX.Element | null {
-  return (
-    <nav
-      aria-label="Main navigation"
-      className="hidden items-center justify-between gap-6 md:flex"
-    >
-      <InternalLinksList links={internalLinks} />
-      <ExternalLinksList links={externalLinks} />
-      <ButtonsList buttons={buttons} />
-    </nav>
-  );
-}
-
-function ButtonsList({
-  buttons,
-}: {
-  buttons: NavigationLinkProps[];
-}): JSX.Element | null {
-  const uid = useId();
-
-  return (
-    <div
-      className="flex items-center justify-start gap-4 text-lg text-secondary"
-      role="menubar"
-    >
-      {buttons.map(({ id, onClick, children }) => {
-        if (!onClick) {
-          return <Fragment key={id}>{children}</Fragment>;
-        }
-
-        return (
-          <button
-            key={id}
-            id={`${uid}-${id}`}
-            role="menuitem"
-            onClick={onClick}
-            type="button"
-            title={id}
-          >
-            {children}
-          </button>
-        );
-      })}
+      <ThemeToggleButton />
     </div>
-  );
-}
-
-function InternalLinksList({
-  links,
-}: {
-  links: Array<NavigationLinkProps>;
-}): JSX.Element | null {
-  const uid = useId();
-
-  return (
-    <ul
-      className="flex items-center justify-start gap-6 text-lg text-secondary"
-      role="menubar"
-    >
-      {links.map(({ id, to, children }) => (
-        <li key={id} className="flex select-none items-center" role="none">
-          <NavLink
-            id={`${uid}-${id}`}
-            to={to!}
-            prefetch="intent"
-            role="menuitem"
-            className={({ isActive }) =>
-              isActive
-                ? "font-bold text-primary"
-                : "underline-offset-8 hocus:text-primary hocus:underline"
-            }
-          >
-            {children}
-          </NavLink>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ExternalLinksList({
-  links,
-}: {
-  links: Array<NavigationLinkProps>;
-}): JSX.Element | null {
-  const uid = useId();
-  return (
-    <ul
-      className="flex items-center justify-end gap-4 text-lg text-secondary"
-      role="menubar"
-    >
-      {links.map(({ to, children, id, ...props }) => {
-        const href = to?.toString();
-
-        return (
-          <li key={id} className="flex select-none items-center" role="none">
-            {href ? (
-              <a
-                {...props}
-                id={`${uid}-${id}`}
-                href={href}
-                title={id}
-                target="_blank"
-                rel="noreferrer"
-                role="menuitem"
-              >
-                {children}
-              </a>
-            ) : props.onClick ? (
-              <button
-                type="button"
-                {...props}
-                id={`${uid}-${id}`}
-                title={id}
-                role="menuitem"
-              >
-                {children}
-              </button>
-            ) : (
-              children
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }

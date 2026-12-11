@@ -1,11 +1,11 @@
 import { Await, Link } from "react-router";
 import clsx from "clsx";
 import { Suspense, useCallback, useRef } from "react";
-import type { RemixiconComponentType } from "@remixicon/react";
+import type { LucideIcon } from "lucide-react";
 import {
-  RiArrowLeftCircleLine as ArrowLeftIcon,
-  RiArrowRightCircleLine as ArrowRightIcon,
-} from "@remixicon/react";
+  CircleArrowLeft as ArrowLeftIcon,
+  CircleArrowRight as ArrowRightIcon,
+} from "lucide-react";
 
 import useElementStore from "@gs/hooks/useElementStore";
 import { ScrollDirection, useScrollElement } from "@gs/hooks/useScroll";
@@ -90,7 +90,7 @@ function SummarySliderScrollArea(
   }
 
   return (
-    <main className="relative">
+    <div className="relative">
       <div
         ref={sliderRef}
         className={clsx(
@@ -125,7 +125,7 @@ function SummarySliderScrollArea(
         scrollSlider={scrollSliderByCardWidth}
         Icon={ArrowRightIcon}
       />
-    </main>
+    </div>
   );
 }
 
@@ -158,7 +158,7 @@ function SummarySliderCard({
         className={clsx(
           className,
           "relative overflow-hidden rounded-lg shadow-xl",
-          "aspect-[3/4] h-72 snap-center bg-secondary",
+          "aspect-3/4 h-72 snap-center bg-secondary",
         )}
       >
         <img
@@ -168,7 +168,7 @@ function SummarySliderCard({
           className={clsx(
             "absolute inset-0 w-full h-full object-cover",
             imageSrc
-              ? "transition-[filter] duration-300 group-hocus:blur-sm"
+              ? "transition-[filter] duration-300 group-hocus:blur-xs"
               : "blur-md",
           )}
         />
@@ -176,7 +176,7 @@ function SummarySliderCard({
         <div
           className={clsx(
             "absolute bottom-0 left-0 right-0",
-            "bg-gradient-to-t from-gray-900 to-transparent text-white",
+            "bg-linear-to-t from-gray-900 to-transparent text-white",
             "p-4 transition-[padding] duration-300 group-hocus:py-8",
           )}
         >
@@ -207,7 +207,7 @@ interface SummarySliderButtonOverlayProps {
   scrollDistanceRatio: number;
   isDisabled: boolean;
   scrollSlider: (isNext: boolean) => void;
-  Icon: RemixiconComponentType;
+  Icon: LucideIcon;
 }
 
 function SummarySliderButtonOverlay({
@@ -224,9 +224,9 @@ function SummarySliderButtonOverlay({
       data-direction={direction}
       title={`Show ${direction}`}
       className={clsx(
-        "absolute top-0 bottom-0 z-[1]",
+        "absolute top-0 bottom-0 z-1",
         "from-inverse to-transparent text-secondary",
-        isNext ? "right-0 bg-gradient-to-l" : "left-0 bg-gradient-to-r",
+        isNext ? "right-0 bg-linear-to-l" : "left-0 bg-linear-to-r",
       )}
       style={{
         width: `calc(max(8vw, 4rem) * ${scrollDistanceRatio})`,

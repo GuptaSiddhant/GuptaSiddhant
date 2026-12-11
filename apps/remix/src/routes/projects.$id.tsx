@@ -141,7 +141,7 @@ export default function ProjectDetails(): JSX.Element {
                 src={associationItem.icon}
                 title={associationItem.subtitle}
                 alt={associationItem.subtitle}
-                className="h-8 w-8 rounded-sm bg-inverse object-contain"
+                className="h-8 w-8 rounded-xs bg-inverse object-contain"
                 loading="eager"
               />
             </Link>

@@ -68,7 +68,7 @@ function SummaryGridCard({
   });
 
   const iconElement = iconUrl ? (
-    <img src={iconUrl} alt={title} className="h-12 rounded object-contain" />
+    <img src={iconUrl} alt={title} className="h-12 rounded-sm object-contain" />
   ) : null;
 
   return (
@@ -97,7 +97,7 @@ function SummaryGridCard({
           className={clsx(
             "rounded-lg text-white",
             "h-0 w-full p-4 pl-8 group-hocus:h-full",
-            "group-hocus:bg-black/50 group-hocus:backdrop-blur",
+            "group-hocus:bg-black/50 group-hocus:backdrop-blur-sm",
             "invisible transition-all group-hocus:visible",
             "flex flex-col items-start justify-center gap-2",
           )}

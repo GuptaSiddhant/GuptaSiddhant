@@ -2,9 +2,9 @@ import clsx from "clsx";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  RiArrowLeftSLine as CollapseSidebarIcon,
-  RiArrowRightSLine as ExpandSidebarIcon,
-} from "@remixicon/react";
+  ChevronLeft as CollapseSidebarIcon,
+  ChevronRight as ExpandSidebarIcon,
+} from "lucide-react";
 
 import { NavLink, useLocation } from "react-router";
 
@@ -130,7 +130,7 @@ function AdminNavFooter({
           type="search"
           placeholder={placeholder}
           onChange={(e) => setFilterTerm(e.currentTarget.value?.trim() || "")}
-          className={clsx("flex-1 rounded bg-default px-2 py-1 text-base")}
+          className={clsx("flex-1 rounded-sm bg-default px-2 py-1 text-base")}
         />
       )}
 
@@ -217,7 +217,7 @@ function AdminNavbarItem({
       prefetch="intent"
       className={({ isActive }) =>
         clsx(
-          "w=full rounded-sm py-1 px-2 text-base hocus:bg-tertiary",
+          "w=full rounded-xs py-1 px-2 text-base hocus:bg-tertiary",
           isActive && "bg-tertiary",
         )
       }

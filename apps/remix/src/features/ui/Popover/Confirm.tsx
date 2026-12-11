@@ -67,6 +67,6 @@ export function getDeleteConfirmProps(
   return {
     children: `Are you sure you want to delete the ${name}?`,
     confirmElement: "Delete",
-    confirmClassName: "!bg-negative !text-white",
+    confirmClassName: "bg-negative! text-on-danger!",
   };
 }

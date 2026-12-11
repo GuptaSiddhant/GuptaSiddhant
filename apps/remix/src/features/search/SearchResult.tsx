@@ -95,7 +95,7 @@ export function SearchResultItem({
       onKeyDown={handleKeyDown}
       className={clsx(
         "mx-2 grid grid-cols-[2rem_1fr] items-center gap-4 py-2 px-4 ",
-        "rounded bg-transparent hocus:bg-secondary",
+        "rounded-sm bg-transparent hocus:bg-secondary",
       )}
     >
       <div className="h-8 w-8">
@@ -103,7 +103,7 @@ export function SearchResultItem({
           <img
             src={iconUrl}
             alt={id}
-            className="h-full w-full rounded-sm bg-inverse object-cover"
+            className="h-full w-full rounded-xs bg-inverse object-cover"
             loading="lazy"
           />
         ) : null}

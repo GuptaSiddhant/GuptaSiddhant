@@ -34,6 +34,15 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/**
+ * Having a default export makes this a UI route, so an unknown URL renders the
+ * root error boundary (full shell, `<title>`, `<h1>`) instead of an empty 404
+ * body. Redirects and asset responses from the loader keep working.
+ */
+export default function CatchAll(): null {
+  return null;
+}
+
 export function CatchBoundary() {}
 
 async function redirectLoader(path: string): Promise<Response | void> {

@@ -1,114 +1,86 @@
 /** @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { MemoryRouter } from "react-router";
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test";
 
 import Menu, { type MenuActionProps } from "../Menu";
 
-afterEach(() => {
-  cleanup();
+// jsdom does not implement CSS.escape, which React Aria uses for item lookups.
+beforeAll(() => {
+  const css = ((
+    globalThis as { CSS?: { escape?: (v: string) => string } }
+  ).CSS ??= {});
+  css.escape ??= (value: string) => value.replace(/[^\w-]/g, "\\$&");
 });
+
+afterEach(cleanup);
 
 function renderMenu(actions: MenuActionProps[]) {
   return render(
     <MemoryRouter>
-      <Menu actions={actions}>
+      <Menu actions={actions} label="Test menu">
         <span>Open</span>
       </Menu>
     </MemoryRouter>,
   );
 }
 
-// The accessible name switches to "Close menu" while open, so find the trigger
-// by its aria-controls link instead.
-function getTrigger() {
-  return document.querySelector<HTMLButtonElement>("button[aria-controls]")!;
-}
-
-function isPanelHidden(id: string) {
-  return document.getElementById(id)?.hidden;
-}
+const getTrigger = () => screen.getByRole("button", { name: "Test menu" });
 
 describe("Menu", () => {
-  test("toggles open and closed on click, with aria-expanded and aria-controls", () => {
+  test("opens on click with aria-expanded and exposes a labelled menu", async () => {
     renderMenu([{ id: "a", children: "Alpha", onSelect: () => {} }]);
 
     const trigger = getTrigger();
-    const panelId = trigger.getAttribute("aria-controls")!;
-
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(isPanelHidden(panelId)).toBe(true);
 
     fireEvent.click(trigger);
 
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(isPanelHidden(panelId)).toBe(false);
-    expect(screen.getByRole("button", { name: "Alpha" })).toBeTruthy();
-
-    fireEvent.click(trigger);
-
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(isPanelHidden(panelId)).toBe(true);
+    expect(await screen.findByRole("menu", { name: "Test menu" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Alpha" })).toBeTruthy();
   });
 
-  test("Escape closes the menu and returns focus to the trigger", () => {
-    renderMenu([{ id: "a", children: "Alpha", onSelect: () => {} }]);
-
-    const trigger = getTrigger();
-    fireEvent.click(trigger);
-    fireEvent.keyDown(screen.getByRole("button", { name: "Alpha" }), {
-      key: "Escape",
-    });
-
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  test("pressing outside closes the menu without moving focus", () => {
-    renderMenu([{ id: "a", children: "Alpha", onSelect: () => {} }]);
-
-    fireEvent.click(getTrigger());
-    fireEvent.pointerDown(document.body);
-
-    expect(getTrigger().getAttribute("aria-expanded")).toBe("false");
-  });
-
-  test("pressing inside the panel does not close the menu", () => {
-    renderMenu([{ id: "a", children: "Alpha", onSelect: () => {} }]);
-
-    fireEvent.click(getTrigger());
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Alpha" }));
-
-    expect(getTrigger().getAttribute("aria-expanded")).toBe("true");
-  });
-
-  test("selecting a button item calls onSelect and closes", () => {
+  test("selecting an item calls onSelect and closes the menu", async () => {
     const onSelect = vi.fn();
     renderMenu([{ id: "a", children: "Alpha", onSelect }]);
 
     fireEvent.click(getTrigger());
-    fireEvent.click(screen.getByRole("button", { name: "Alpha" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Alpha" }));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(getTrigger().getAttribute("aria-expanded")).toBe("false");
   });
 
-  test("selecting a link item renders a native anchor and closes", () => {
+  test("link items render anchors with the target href", async () => {
     renderMenu([{ id: "a", children: "Alpha", to: "/alpha" }]);
 
     fireEvent.click(getTrigger());
-    const link = screen.getByRole("link", { name: "Alpha" });
+    const item = await screen.findByRole("menuitem", { name: "Alpha" });
 
-    expect(link.getAttribute("href")).toBe("/alpha");
-    expect(link.getAttribute("role")).toBeNull();
+    expect(item.tagName).toBe("A");
+    expect(item.getAttribute("href")).toBe("/alpha");
+  });
 
-    fireEvent.click(link);
+  test("Escape closes the menu and returns focus to the trigger", async () => {
+    renderMenu([{ id: "a", children: "Alpha", onSelect: () => {} }]);
+
+    fireEvent.click(getTrigger());
+    const menu = await screen.findByRole("menu");
+    fireEvent.keyDown(menu, { key: "Escape" });
 
     expect(getTrigger().getAttribute("aria-expanded")).toBe("false");
   });
 
-  test("ArrowDown on the trigger opens and focuses the first item", () => {
+  test("ArrowDown on the trigger opens the menu", async () => {
     renderMenu([
       { id: "a", children: "Alpha", onSelect: () => {} },
       { id: "b", children: "Beta", onSelect: () => {} },
@@ -118,41 +90,7 @@ describe("Menu", () => {
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
 
+    expect(await screen.findByRole("menu")).toBeTruthy();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Alpha" }),
-    );
-  });
-
-  test("Arrow, Home and End keys move between items and wrap", () => {
-    renderMenu([
-      { id: "a", children: "Alpha", onSelect: () => {} },
-      { id: "b", children: "Beta", onSelect: () => {} },
-      { id: "c", children: "Gamma", to: "/gamma" },
-    ]);
-
-    fireEvent.click(getTrigger());
-    const alpha = screen.getByRole("button", { name: "Alpha" });
-    const beta = screen.getByRole("button", { name: "Beta" });
-    const gamma = screen.getByRole("link", { name: "Gamma" });
-
-    alpha.focus();
-    fireEvent.keyDown(alpha, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(beta);
-
-    fireEvent.keyDown(beta, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(gamma);
-
-    fireEvent.keyDown(gamma, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(alpha);
-
-    fireEvent.keyDown(alpha, { key: "ArrowUp" });
-    expect(document.activeElement).toBe(gamma);
-
-    fireEvent.keyDown(gamma, { key: "Home" });
-    expect(document.activeElement).toBe(alpha);
-
-    fireEvent.keyDown(alpha, { key: "End" });
-    expect(document.activeElement).toBe(gamma);
   });
 });

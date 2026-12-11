@@ -65,9 +65,9 @@ function EditorMarkdownInput(
       <div
         className={clsx(
           className,
-          "grid gap-2 rounded-sm border border-divider bg-default p-0 md:grid-cols-2",
+          "grid gap-2 rounded-xs border border-divider bg-default p-0 md:grid-cols-2",
           fullscreenProps.isFullscreen
-            ? "h-[calc(100vh_-_2.5rem)]"
+            ? "h-[calc(100vh-2.5rem)]"
             : generateInputHeightClassNameForModeSize(size),
         )}
       >
@@ -78,10 +78,10 @@ function EditorMarkdownInput(
           required={required}
           placeholder="Enter markdown here"
           className={clsx(
-            "h-full w-full resize-none overflow-auto rounded bg-secondary p-2 font-monospace text-sm",
+            "h-full w-full resize-none overflow-auto rounded-sm bg-secondary p-2 font-monospace text-sm",
           )}
         />
-        <div className="prose prose-sm mx-auto hidden h-full w-full overflow-y-auto overflow-x-hidden rounded-sm bg-primary p-2 dark:prose-invert md:block">
+        <div className="prose prose-sm mx-auto hidden h-full w-full overflow-y-auto overflow-x-hidden rounded-xs bg-primary p-2 dark:prose-invert md:block">
           <Mdx mdx={value} lazyLoadImages={false} />
         </div>
       </div>
@@ -132,9 +132,9 @@ function EditorFormCodeInput(
       <div
         className={clsx(
           className,
-          "grid gap-2 rounded-sm border border-divider bg-default p-0 md:grid-cols-2",
+          "grid gap-2 rounded-xs border border-divider bg-default p-0 md:grid-cols-2",
           fullscreenProps.isFullscreen
-            ? "h-[calc(100vh_-_2.5rem)]"
+            ? "h-[calc(100vh-2.5rem)]"
             : generateInputHeightClassNameForModeSize(size),
         )}
       >
@@ -145,7 +145,7 @@ function EditorFormCodeInput(
           required={required}
           placeholder="Enter markdown here"
           className={clsx(
-            "h-full w-full resize-none overflow-auto rounded bg-secondary p-2 font-monospace text-sm",
+            "h-full w-full resize-none overflow-auto rounded-sm bg-secondary p-2 font-monospace text-sm",
           )}
         />
 

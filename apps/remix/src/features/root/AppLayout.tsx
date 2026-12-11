@@ -1,15 +1,14 @@
-import clsx from "clsx";
+import { ArrowUp } from "lucide-react";
 import { type ReactNode, useCallback } from "react";
-import { RiArrowUpLine as UpIcon } from "@remixicon/react";
 
 import useScroll from "@gs/hooks/useScroll";
 import useSetHeaderHeight from "@gs/hooks/useSetHeaderHeight";
-import { RoundedCorner } from "@gs/icons";
 import Navigation from "@gs/root/Navigation";
 import Search from "@gs/search";
 import { Toaster } from "@gs/toaster";
 import { FAB } from "@gs/ui/Button";
 
+import Footer from "./Footer";
 import Logo from "./Logo";
 import ProgressBar from "./ProgressBar";
 import Shortcuts from "./Shortcuts";
@@ -18,6 +17,10 @@ export interface AppLayoutProps {
   children: ReactNode;
 }
 
+/**
+ * The page shell. Landmarks: `header` (site name + `nav`), `main#main` (the
+ * target of the skip link) and `footer` (contact, social, copyright).
+ */
 export default function AppLayout({ children }: AppLayoutProps): JSX.Element {
   const headerRef = useSetHeaderHeight();
   const { isOffsetCrossed: scrollButtonVisible } = useScroll();
@@ -29,57 +32,39 @@ export default function AppLayout({ children }: AppLayoutProps): JSX.Element {
   return (
     <Toaster>
       <Search>
-        <header
-          data-header
-          ref={headerRef}
-          className={clsx(
-            "fixed top-0 left-0 right-0 z-layout bg-default",
-            "flex items-center justify-between",
-            "py-2 px-8",
-          )}
-        >
-          <Logo />
-          <Navigation />
+        <div className="flex min-h-dvh flex-col">
+          <header
+            data-header
+            ref={headerRef}
+            className="sticky top-0 z-layout border-b border-line bg-canvas/90 backdrop-blur-sm supports-[not(backdrop-filter:blur(1px))]:bg-canvas"
+          >
+            <div className="relative mx-auto flex min-h-16 w-full max-w-(--content-width) items-center justify-between gap-4 px-(--gutter)">
+              <Logo />
+              <Navigation />
+            </div>
+          </header>
 
-          <RoundedCorner className="top-full left-4 rotate-0" />
-          <RoundedCorner className="top-full right-4 rotate-90" />
-        </header>
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto flex w-full max-w-(--content-width) flex-1 flex-col py-8 outline-hidden"
+          >
+            {children}
+          </main>
 
-        <main
-          id="main"
-          className={clsx(
-            "relative mx-4 rounded-xl ",
-            "bg-primary text-lg",
-            "flex flex-col",
-            "py-8",
-          )}
-          style={{
-            paddingLeft: "env(safe-area-inset-left)",
-          }}
-        >
-          {children}
-        </main>
+          <Footer />
+        </div>
 
-        <footer
-          data-footer
-          className={clsx(
-            "fixed bottom-0 right-0 left-0",
-            "z-layout h-4 bg-default px-4",
-          )}
-        >
-          {scrollButtonVisible ? (
-            <FAB
-              className={"absolute right-4 bottom-full m-1 rounded-br-xl"}
-              onClick={handleScrollToTop}
-              title="Scroll to top"
-            >
-              <UpIcon aria-label="Scroll to top" />
-            </FAB>
-          ) : null}
-
-          <RoundedCorner className="bottom-full left-4 -rotate-90" />
-          <RoundedCorner className="bottom-full right-4 rotate-180" />
-        </footer>
+        {scrollButtonVisible ? (
+          <FAB
+            className="fixed right-4 bottom-4 z-layout"
+            onClick={handleScrollToTop}
+            aria-label="Scroll to top"
+            title="Scroll to top"
+          >
+            <ArrowUp aria-hidden="true" />
+          </FAB>
+        ) : null}
 
         <ProgressBar />
         <Shortcuts />

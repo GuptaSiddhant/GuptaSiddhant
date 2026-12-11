@@ -4,8 +4,11 @@ import {
   Scripts,
   ScrollRestoration,
   data,
+  useHref,
   useLoaderData,
+  useNavigate,
 } from "react-router";
+import { RouterProvider } from "react-aria-components";
 
 import usePullDownRefresh from "@gs/hooks/usePullDownRefresh";
 import { getAboutInfo } from "@gs/models/about.server";
@@ -48,6 +51,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function App() {
   const { themeName, locale } = useLoaderData<RootLoaderData>();
+  const navigate = useNavigate();
 
   usePullDownRefresh();
   useLogPageViewEvent();
@@ -55,11 +59,14 @@ export default function App() {
   return (
     <RootContext.Provider value={{ themeName, locale }}>
       <Document themeName={themeName}>
-        <AppLayout>
-          <Outlet />
-          <ScrollRestoration />
-          <Scripts />
-        </AppLayout>
+        {/* React Aria links and menu items navigate through React Router. */}
+        <RouterProvider navigate={navigate} useHref={useHref}>
+          <AppLayout>
+            <Outlet />
+            <ScrollRestoration />
+            <Scripts />
+          </AppLayout>
+        </RouterProvider>
       </Document>
     </RootContext.Provider>
   );

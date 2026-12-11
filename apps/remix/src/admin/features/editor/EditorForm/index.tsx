@@ -38,7 +38,7 @@ export default function EditorForm<T extends { id: string }>({
           name="id"
           model={{ type: "string", required: true }}
           data=""
-          className="!col-span-full"
+          className="col-span-full!"
         />
       )}
 

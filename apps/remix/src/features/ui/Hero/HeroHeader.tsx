@@ -1,10 +1,10 @@
 import clsx from "clsx";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import {
-  RiArrowLeftLine as BackIcon,
-  RiErrorWarningLine as ErrorIcon,
-  RiHashtag as HashIcon,
-} from "@remixicon/react";
+  ArrowLeft as BackIcon,
+  CircleAlert as ErrorIcon,
+  Hash as HashIcon,
+} from "lucide-react";
 
 import { Link } from "react-router";
 
@@ -31,7 +31,7 @@ export default function HeroHeader({
     <header className={clsx("flex flex-col items-start gap-4", proseWidth)}>
       <HeroHeaderCaption caption={caption}>{children}</HeroHeaderCaption>
       <div className="mt-4 flex flex-col gap-4">
-        <Link to="#" ref={headingLinkRef}>
+        <Link to="#" ref={headingLinkRef} className="outline-hidden">
           <H1 className="text-primary">{title}</H1>
         </Link>
         {subtitle ? (

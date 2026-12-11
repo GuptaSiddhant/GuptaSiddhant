@@ -8,8 +8,8 @@ import { initFirebase } from "@gs/firebase/init.server";
 import { appLogger } from "@gs/service/logger.server";
 import { getErrorMessage } from "@gs/utils/error";
 
-global.__IS_SERVER__ = typeof window === "undefined";
-global.__IS_DEV__ = process.env.NODE_ENV === "development";
+globalThis.__IS_SERVER__ = typeof window === "undefined";
+globalThis.__IS_DEV__ = process.env.NODE_ENV === "development";
 const ABORT_DELAY = 5_000;
 
 initFirebase();
