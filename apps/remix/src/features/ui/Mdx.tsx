@@ -6,7 +6,7 @@ import { generateHeadingId } from "@gs/utils/mdx";
 import { Pre } from "./CodeBlock";
 import Img from "./Img";
 import { AnchorLink } from "./Link";
-import { H1, H2, H3, H4, H5, H6, type HeadingProps, Paragraph } from "./Text";
+import { H2, H3, H4, H5, H6, type HeadingProps, Paragraph } from "./Text";
 
 export interface MdxProps {
   mdx?: string;
@@ -29,18 +29,27 @@ const Mdx = memo(function MarkdownComponent({
       options={{
         wrapper,
         overrides: {
-          h1: headingGenerator(H1),
+          // No h1 in content: the page owns it, so "#" is demoted to h2.
+          h1: headingGenerator(H2),
           h2: headingGenerator(H2),
           h3: headingGenerator(H3),
           h4: headingGenerator(H4),
           h5: headingGenerator(H5),
           h6: headingGenerator(H6),
           img: (props) => (
-            <Img
-              {...props}
-              link
-              loading={lazyLoadImages ? "lazy" : undefined}
-            />
+            <Img {...props} loading={lazyLoadImages ? "lazy" : undefined} />
+          ),
+          // Wide tables scroll inside a focusable region (1.4.10).
+          table: ({ children }: { children?: React.ReactNode }) => (
+            <div
+              className="table-scroll"
+              role="region"
+              aria-label="Table"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to scroll it
+              tabIndex={0}
+            >
+              <table>{children}</table>
+            </div>
           ),
           pre: Pre,
           p: Paragraph,

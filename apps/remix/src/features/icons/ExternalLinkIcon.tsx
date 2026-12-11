@@ -1,14 +1,11 @@
-import { ExternalLink as LinkIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
+/** Decorative arrow: the link text itself says where the link goes. */
 export function ExternalLinkIcon(): JSX.Element {
   return (
-    <LinkIcon
-      aria-label="External link"
-      style={{
-        display: "inline-block",
-        marginLeft: "0.2em",
-        verticalAlign: "middle",
-      }}
+    <ArrowUpRight
+      aria-hidden="true"
+      className="ml-0.5 inline-block align-text-bottom"
       size="1em"
     />
   );

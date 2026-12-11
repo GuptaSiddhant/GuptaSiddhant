@@ -9,7 +9,7 @@ import {
   isLanguageSupported,
 } from "@gs/utils/code-lang";
 
-import { CopyButton } from "./Button";
+import { CopyButton } from "./CopyButton";
 
 // prism-react-renderer v1 is CommonJS (`exports.default`): Node ESM (SSR) gives
 // the whole `exports` object as the default import, so unwrap it.
@@ -21,11 +21,20 @@ export interface CodeBlockProps {
   lang?: Language;
   className?: string;
   copyText?: string;
+  /** Wrap long lines instead of scrolling (the terminal command uses it). */
   wrap?: boolean;
   codeClassName?: string;
+  /** File name or language shown in the header; defaults to the language. */
+  title?: string;
   hideBadge?: boolean;
 }
 
+/**
+ * Code block (spec 4.10): a dark surface in both themes with a header (file
+ * name or language, and a Copy button with visible text). The `pre` is a
+ * focusable, labelled region so keyboard users can scroll it. Highlighting
+ * runs on the server with four colours: text, comment, keyword, string.
+ */
 export default function CodeBlock({
   children,
   lang,
@@ -33,110 +42,52 @@ export default function CodeBlock({
   copyText,
   wrap,
   codeClassName,
+  title,
   hideBadge,
 }: CodeBlockProps) {
   const language = lang && isLanguageSupported(lang) ? lang : "bash";
+  const { label = language } = getLanguageBadgeProperties(language) || {};
+  const heading = title || label;
+  const code = children.trim();
 
   return (
-    <output
-      className={clsx(
-        className,
-        "relative -mx-4 block rounded-lg bg-inverse dark:bg-default",
+    <div className={clsx("codeblock", className)}>
+      {hideBadge ? null : (
+        <div className="cb-head">
+          <span>{heading}</span>
+          <CopyButton variant="text" className="cb-copy">
+            {copyText || code}
+          </CopyButton>
+        </div>
       )}
-    >
       <HighlightComponent
         {...defaultProps}
-        code={children.trim()}
+        code={code}
         language={language}
-        children={({ className, ...props }) => (
-          <CodePre
-            {...props}
-            wrap={wrap}
-            className={clsx(codeClassName, className)}
-          />
+        children={({ tokens, getLineProps, getTokenProps }) => (
+          <pre
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrollable region must be keyboard reachable
+            tabIndex={0}
+            role="region"
+            aria-label={`Code example: ${heading}`}
+            className={clsx(wrap && "wrap", codeClassName)}
+          >
+            <code>
+              {tokens.map((line, i) => (
+                <div key={i.toString()} {...getLineProps({ line, key: i })}>
+                  {line.map((token, key) => {
+                    const { style: _style, ...tokenProps } = getTokenProps({
+                      token,
+                      key,
+                    });
+                    return <span key={key.toString()} {...tokenProps} />;
+                  })}
+                </div>
+              ))}
+            </code>
+          </pre>
         )}
       />
-      {!hideBadge && (
-        <CodeBadge language={language} copyText={copyText || children.trim()} />
-      )}
-    </output>
-  );
-}
-
-interface CodePreProps {
-  className: string;
-  getLineProps: Highlight["getLineProps"];
-  getTokenProps: Highlight["getTokenProps"];
-  tokens: {
-    types: string[];
-    content: string;
-    empty?: boolean;
-  }[][];
-  wrap?: boolean;
-}
-
-function CodePre({
-  className,
-  tokens,
-  getLineProps,
-  getTokenProps,
-  wrap,
-}: CodePreProps): JSX.Element | null {
-  return (
-    <div className="w-full rounded-md border border-divider text-sm font-normal dark:border-0">
-      <pre className={clsx(className, "overflow-scroll bg-transparent!")}>
-        <code className={clsx(className, "match-braces")} style={{}}>
-          {tokens.map((line, i) => (
-            <div
-              key={i.toString()}
-              {...getLineProps({ line, key: i })}
-              style={{
-                whiteSpace: wrap ? "pre-wrap" : undefined,
-                wordBreak: wrap ? "break-all" : "initial",
-              }}
-            >
-              {line.map((token, key) => {
-                const tokenProps = getTokenProps({ token, key });
-                return (
-                  <span
-                    key={key.toString()}
-                    {...tokenProps}
-                    className={clsx(tokenProps.className)}
-                    style={{}}
-                  />
-                );
-              })}
-            </div>
-          ))}
-        </code>
-      </pre>
-    </div>
-  );
-}
-
-interface CodeBadgeProps {
-  copyText?: string;
-  language: Language;
-}
-
-function CodeBadge({ copyText, language }: CodeBadgeProps): JSX.Element | null {
-  const { className = clsx("bg-surface-3 text-text"), label = language } =
-    getLanguageBadgeProperties(language) || {};
-
-  return (
-    <div
-      className={clsx(
-        className,
-        "absolute -top-2 right-4 z-1 rounded-md px-2 text-sm",
-        "flex items-center gap-2",
-      )}
-    >
-      {copyText ? (
-        <CopyButton className="border-r border-divider pr-1 font-monospace text-sm">
-          {copyText}
-        </CopyButton>
-      ) : null}
-      {label}
     </div>
   );
 }

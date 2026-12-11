@@ -1,15 +1,13 @@
 import clsx from "clsx";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
-import {
-  ArrowLeft as BackIcon,
-  CircleAlert as ErrorIcon,
-  Hash as HashIcon,
-} from "lucide-react";
+import { ArrowLeft as BackIcon } from "lucide-react";
 
 import { Link } from "react-router";
 
-import { proseWidth } from "@gs/ui/Section";
 import { Caption, H1, SubHeading } from "@gs/ui/Text";
+
+/** Page headers read best at about 46rem; the lede is capped at 44rem. */
+const headerWidth = "w-full max-w-[46rem]";
 
 export interface HeroHeaderProps {
   title: string;
@@ -28,15 +26,17 @@ export default function HeroHeader({
   useEffect(() => headingLinkRef.current?.focus(), []);
 
   return (
-    <header className={clsx("flex flex-col items-start gap-4", proseWidth)}>
+    <header className={clsx("flex flex-col items-start gap-4", headerWidth)}>
       <HeroHeaderCaption caption={caption}>{children}</HeroHeaderCaption>
-      <div className="mt-4 flex flex-col gap-4">
-        <Link to="#" ref={headingLinkRef} className="outline-hidden">
-          <H1 className="text-primary">{title}</H1>
+      <div className="flex flex-col gap-4">
+        <Link
+          to="#"
+          ref={headingLinkRef}
+          className="text-text no-underline outline-hidden"
+        >
+          <H1>{title}</H1>
         </Link>
-        {subtitle ? (
-          <SubHeading className="text-secondary">{subtitle}</SubHeading>
-        ) : null}
+        {subtitle ? <SubHeading>{subtitle}</SubHeading> : null}
       </div>
     </header>
   );
@@ -64,34 +64,28 @@ export function HeroHeaderCaption({
 
   if (typeof caption === "string") {
     return (
-      <Caption className="flex w-full items-center justify-between">
-        <span className="flex-1">{caption}</span>
+      <div className="flex w-full items-center justify-between gap-4">
+        <Caption>{caption}</Caption>
         <div className="flex w-max items-center justify-end gap-4">
           {children}
         </div>
-      </Caption>
+      </div>
     );
   }
 
-  const { icon, className = caption.className } = getHeroHeaderCaptionIcon(
-    caption.icon,
+  const isBack = caption.icon === "back";
+  const className = clsx(
+    caption.className,
+    isBack ? "crumb" : "inline-flex items-center text-text-subtle no-underline",
   );
 
-  const captionElement = (
-    <Link to={caption.to || "#"} className={clsx("relative", className)}>
-      <Caption className="text-current">{caption.label}</Caption>
-      {icon ? (
-        <div
-          className={clsx(
-            "hidden md:flex-center",
-            "absolute -left-8 top-1",
-            "scale-125 fill-current ",
-          )}
-        >
-          {icon}
-        </div>
-      ) : null}
+  const captionElement = caption.to ? (
+    <Link to={caption.to} className={className}>
+      {isBack ? <BackIcon className="icon" aria-hidden="true" /> : null}
+      {isBack ? caption.label : <Caption>{caption.label}</Caption>}
     </Link>
+  ) : (
+    <Caption className={caption.className}>{caption.label}</Caption>
   );
 
   if (!children) {
@@ -113,19 +107,3 @@ export type HeroHeaderCaptionIconType =
   | "back"
   | "hash"
   | "error";
-
-function getHeroHeaderCaptionIcon(icon?: HeroHeaderCaptionIconType): {
-  icon?: ReactElement;
-  className?: string;
-} {
-  switch (icon) {
-    case "back":
-      return { icon: <BackIcon />, className: "text-link" };
-    case "hash":
-      return { icon: <HashIcon />, className: "text-tertiary" };
-    case "error":
-      return { icon: <ErrorIcon />, className: "text-negative" };
-    default:
-      return { icon };
-  }
-}

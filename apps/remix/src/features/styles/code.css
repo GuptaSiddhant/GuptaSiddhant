@@ -1,0 +1,126 @@
+/*
+ * Code (spec 4.10). Code blocks and the terminal chip are dark in both themes.
+ * Syntax uses four colours only: text, comment, keyword, string. Highlighting
+ * runs on the server through prism-react-renderer; no client highlighter.
+ */
+@layer components {
+  .codeblock {
+    position: relative;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
+    counter-reset: none;
+  }
+  .prose .codeblock {
+    max-width: none;
+  }
+  .codeblock .cb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: 0.25rem 0.25rem 0.25rem 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--color-code-comment);
+  }
+  .codeblock .cb-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-code-comment);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background var(--dur-1) var(--ease-standard),
+      color var(--dur-1) var(--ease-standard);
+  }
+  .codeblock .cb-copy:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--color-code-text);
+  }
+  .codeblock .cb-copy .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .codeblock :focus-visible {
+    outline-color: var(--color-code-focus);
+    outline-offset: -2px;
+  }
+  .codeblock pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: 400 var(--text-code) / var(--text-code--line-height) var(--font-mono);
+    tab-size: 2;
+    text-shadow: none;
+  }
+  .codeblock pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  .codeblock pre.wrap {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Prism's `tag` token is not the `.tag` chip. */
+  .codeblock .token.tag {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+  }
+
+  /* Four syntax colours; everything else is plain text. */
+  .codeblock .token {
+    color: var(--color-code-text);
+  }
+  .codeblock :is(.token.comment, .token.prolog, .token.doctype, .token.cdata) {
+    color: var(--color-code-comment);
+    font-style: italic;
+  }
+  .codeblock
+    :is(
+      .token.keyword,
+      .token.atrule,
+      .token.important,
+      .token.boolean,
+      .token.constant,
+      .token.builtin,
+      .token.tag,
+      .token.selector
+    ) {
+    color: var(--color-code-keyword);
+  }
+  .codeblock
+    :is(
+      .token.string,
+      .token.char,
+      .token.attr-value,
+      .token.regex,
+      .token.number,
+      .token.inserted
+    ) {
+    color: var(--color-code-string);
+  }
+  .codeblock .token.punctuation,
+  .codeblock .token.operator {
+    color: var(--color-code-text);
+  }
+}

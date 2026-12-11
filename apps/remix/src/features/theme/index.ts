@@ -16,8 +16,8 @@ export const DEFAULT_THEME = ThemeName.Dark;
 
 /** Canvas / surface colours, mirrored from `styles/tokens.css` (tested). */
 const themeColors = {
-  [ThemeName.Light]: { canvas: "#fafafa", surface: "#ffffff", fg: "#18181b" },
-  [ThemeName.Dark]: { canvas: "#09090b", surface: "#18181b", fg: "#fafafa" },
+  [ThemeName.Light]: { canvas: "#f7f7f3", surface: "#ffffff", fg: "#15171c" },
+  [ThemeName.Dark]: { canvas: "#0f1115", surface: "#171a20", fg: "#ecedef" },
 } as const;
 
 export function getThemeFromThemeName(themeName?: ThemeName) {

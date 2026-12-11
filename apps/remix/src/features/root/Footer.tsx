@@ -1,55 +1,106 @@
-import { Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { type ReactNode } from "react";
 
-import { GithubIcon, LinkedinIcon } from "@gs/icons/BrandIcons";
+import { Link } from "react-router";
 
-import { getExternalLinks } from "./useNavigationLinks";
+import TerminalChip from "@gs/ui/TerminalChip";
+
+import {
+  getExternalLinks,
+  internalNavigationLinks,
+} from "./useNavigationLinks";
 import useRootData from "./useRootData";
 
-const icons: Record<string, JSX.Element> = {
-  GitHub: <GithubIcon size="1.25em" />,
-  LinkedIn: <LinkedinIcon size="1.25em" />,
-  Contact: <Mail size="1.25em" aria-hidden="true" />,
-};
+function FooterLink({
+  to,
+  external,
+  children,
+}: {
+  to: string;
+  external?: boolean;
+  children: ReactNode;
+}): JSX.Element {
+  if (external) {
+    // External links open in the same tab and carry a decorative arrow.
+    return (
+      <a href={to}>
+        {children}
+        <ArrowUpRight className="icon" aria-hidden="true" />
+      </a>
+    );
+  }
 
-/** Site footer: contact and social links plus the copyright line. */
+  return to.startsWith("mailto:") || to.endsWith(".pdf") ? (
+    <a href={to}>{children}</a>
+  ) : (
+    <Link to={to} prefetch="intent">
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * Site footer (spec 4.3): identity with the terminal command, a "Site" nav, an
+ * "Elsewhere" nav and a colophon. Columns are headed by `h2` set as labels.
+ */
 export default function Footer(): JSX.Element {
   const { about } = useRootData();
-  const links = getExternalLinks(about?.link);
-  const name = about?.name || "Gupta Siddhant";
+  const name = about?.name || "Siddhant Gupta";
+  const external = getExternalLinks(about?.link);
+  const command = about?.terminalResume?.copyText;
 
   return (
-    <footer className="mt-auto border-t border-line bg-canvas">
-      <div className="mx-auto flex w-full max-w-(--content-width) flex-col gap-4 px-(--gutter) py-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-text-muted">
-          &copy; {new Date().getFullYear()} <span translate="no">{name}</span>.
-          All rights reserved.
-        </p>
+    <footer className="site-footer">
+      <div className="page-container">
+        <div className="footer-grid">
+          <div className="ident">
+            <strong translate="no">{name}</strong>
+            {about?.title ? <span>{about.title}</span> : null}
+            {command ? <TerminalChip command={command} /> : null}
+          </div>
 
-        {links.length > 0 ? (
-          <nav aria-label="Contact and social">
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              {links.map(({ id, to, children }) => (
+          <nav aria-label="Site">
+            <h2 className="label">Site</h2>
+            <ul>
+              {internalNavigationLinks.map(({ id, to, children }) => (
                 <li key={id}>
-                  <a
-                    href={to?.toString()}
-                    {...(id === "Contact"
-                      ? {}
-                      : { target: "_blank", rel: "noreferrer noopener" })}
-                    className="inline-flex items-center gap-2 py-2 text-sm font-medium text-text-muted underline-offset-4 hover:text-text hover:underline"
-                  >
-                    {icons[id]}
-                    <span>{children}</span>
-                    {id === "Contact" ? null : (
-                      <span className="visually-hidden">
-                        (opens in a new tab)
-                      </span>
-                    )}
-                  </a>
+                  <FooterLink to={String(to)}>{children}</FooterLink>
                 </li>
               ))}
+              <li>
+                <FooterLink to="/resume.pdf">Résumé (PDF)</FooterLink>
+              </li>
             </ul>
           </nav>
-        ) : null}
+
+          <nav aria-label="Elsewhere">
+            <h2 className="label">Elsewhere</h2>
+            <ul>
+              {external.map(({ id, to, children }) => (
+                <li key={id}>
+                  <FooterLink
+                    to={String(to)}
+                    external={!String(to).startsWith("mailto:")}
+                  >
+                    {children}
+                  </FooterLink>
+                </li>
+              ))}
+              <li>
+                <FooterLink to="/feed.xml">RSS</FooterLink>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <p className="colophon">
+          <span>
+            &copy; {new Date().getFullYear()} <span translate="no">{name}</span>
+          </span>
+          <span>
+            Set in Geist &amp; Source Serif 4 · Built with React Router
+          </span>
+        </p>
       </div>
     </footer>
   );

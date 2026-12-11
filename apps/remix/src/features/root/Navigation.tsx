@@ -1,94 +1,111 @@
-import clsx from "clsx";
 import { Menu, X } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
+import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
-import { useSearch } from "@gs/search";
 import SearchButton from "@gs/search/SearchButton";
 import ThemeToggleButton from "@gs/theme/ThemeToggleButton";
+import type { NavigationLinkProps } from "@gs/types";
 
-import { internalNavigationLinks } from "./useNavigationLinks";
+import { getPrimaryNavigationLinks } from "./useNavigationLinks";
+import useRootData from "./useRootData";
 
-const iconButtonClassName =
-  "flex-center size-10 rounded-md text-text-muted hover:bg-surface-2 hover:text-text";
+/** True when `to` is the current page or one of its children. */
+export function isCurrentPath(pathname: string, to: string): boolean {
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
-/**
- * Primary navigation: a `<nav>` landmark with a plain list of links. Below the
- * `md` breakpoint the list collapses behind a disclosure button
- * (`aria-expanded` / `aria-controls`); the current page is `aria-current`.
- */
-export default function Navigation(): JSX.Element {
-  const listId = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const { toggleSearchOpen } = useSearch();
-
-  // Close on Escape.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isOpen]);
+function NavItems({
+  links,
+  onNavigate,
+}: {
+  links: NavigationLinkProps[];
+  onNavigate?: () => void;
+}): JSX.Element {
+  const { pathname } = useLocation();
 
   return (
-    <div className="flex items-center gap-1">
-      <nav aria-label="Main" className="md:order-first">
-        <button
-          type="button"
-          className={clsx(iconButtonClassName, "md:hidden")}
-          aria-expanded={isOpen}
-          aria-controls={listId}
-          aria-label="Menu"
-          onClick={() => setIsOpen((open) => !open)}
-        >
-          {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
+    <ul>
+      {links.map(({ id, to, children }) => {
+        const href = String(to);
 
-        <ul
-          id={listId}
-          className={clsx(
-            "items-center gap-1",
-            // Mobile: a panel under the header. Desktop: inline.
-            "max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:border-b max-md:bg-canvas max-md:p-[var(--gutter)] max-md:shadow-md",
-            isOpen ? "max-md:flex" : "max-md:hidden",
-            "md:flex",
-          )}
-        >
-          {internalNavigationLinks.map(({ id, to, children }) => (
-            <li key={id}>
+        return (
+          <li key={id}>
+            {href.startsWith("#") ? (
+              // In-page target (the CTA band at the end of every page).
+              <a href={href} onClick={onNavigate}>
+                {children}
+              </a>
+            ) : (
               <NavLink
-                to={to!}
+                to={href}
                 prefetch="intent"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  clsx(
-                    "block rounded-md px-3 py-2 text-base font-medium",
-                    isActive
-                      ? "bg-surface-2 text-text"
-                      : "text-text-muted hover:bg-surface-2 hover:text-text",
-                  )
+                onClick={onNavigate}
+                aria-current={
+                  isCurrentPath(pathname, href) ? "page" : undefined
                 }
               >
                 {children}
               </NavLink>
-            </li>
-          ))}
-        </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Primary navigation (spec 4.2): a `nav > ul > li > a` list, `aria-current`
+ * on the current section (so /projects/:id marks Work). From 768px it sits
+ * in the header row. Below that the links move into a React Aria popover
+ * opened by a menu button, which works with touch, keyboard and screen
+ * readers; the button is the last of the header tools.
+ */
+export default function Navigation(): JSX.Element {
+  const { showWritingInNav } = useRootData();
+  const links = getPrimaryNavigationLinks(showWritingInNav);
+  const [isOpen, setIsOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Close on navigation, and when the viewport grows to the desktop layout.
+  useEffect(() => setIsOpen(false), [pathname]);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 48rem)");
+    const onChange = () => query.matches && setIsOpen(false);
+    query.addEventListener("change", onChange);
+
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  return (
+    <>
+      <nav aria-label="Main" className="primary-nav">
+        <NavItems links={links} />
       </nav>
 
-      <button
-        type="button"
-        className={iconButtonClassName}
-        aria-label="Search"
-        onClick={toggleSearchOpen}
-      >
+      <div className="header-tools">
         <SearchButton />
-      </button>
+        <ThemeToggleButton />
 
-      <ThemeToggleButton />
-    </div>
+        <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+          <Button className="btn btn-icon menu-btn" aria-label="Menu">
+            {isOpen ? (
+              <X className="icon" aria-hidden="true" />
+            ) : (
+              <Menu className="icon" aria-hidden="true" />
+            )}
+          </Button>
+          <Popover placement="bottom end" offset={4} className="menu-popover">
+            <Dialog aria-label="Main menu" className="outline-hidden">
+              <nav aria-label="Main">
+                <NavItems links={links} onNavigate={() => setIsOpen(false)} />
+              </nav>
+            </Dialog>
+          </Popover>
+        </DialogTrigger>
+      </div>
+    </>
   );
 }

@@ -1,39 +1,13 @@
-import { useNavigate } from "react-router";
-
 import useEventListener from "@gs/hooks/useEventListener";
-import useShortcutsCallback, {
-  ShortcutModifier,
-} from "@gs/hooks/useShortcutsCallback";
+import useShortcutsCallback from "@gs/hooks/useShortcutsCallback";
 import useNavigationLinks from "@gs/root/useNavigationLinks";
-import { useSearch } from "@gs/search";
-import { useToggleTheme } from "@gs/theme/ThemeToggleButton";
-import type { NavigationLinkProps } from "@gs/types";
 
+/**
+ * Cmd/Ctrl+K opens search, and nothing else. Single-key shortcuts conflict
+ * with WCAG 2.1.4 and were never discoverable, so they are gone.
+ */
 export default function Shortcuts(): JSX.Element | null {
-  const navigate = useNavigate();
-  const links = useNavigationLinks();
-  const toggleTheme = useToggleTheme();
-  const { openSearchWithInput } = useSearch();
-
-  const shortcuts: Partial<NavigationLinkProps>[] = [
-    ...links,
-    {
-      id: "commands",
-      onClick: () => openSearchWithInput(">"),
-      shortcut: [ShortcutModifier.META, ShortcutModifier.SHIFT, "P"],
-    },
-    {
-      id: "theme",
-      onClick: toggleTheme,
-      shortcut: [ShortcutModifier.SHIFT, "D"],
-    },
-    {
-      id: "Admin",
-      onClick: () => navigate("/admin"),
-      shortcut: [ShortcutModifier.SHIFT, "Q"],
-    },
-  ];
-
+  const shortcuts = useNavigationLinks();
   const callback = useShortcutsCallback(shortcuts);
   useEventListener("keydown", callback);
 

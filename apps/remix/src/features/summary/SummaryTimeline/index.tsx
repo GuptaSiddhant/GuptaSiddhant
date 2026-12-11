@@ -1,21 +1,16 @@
-import clsx from "clsx";
-
-import { Link } from "react-router";
-
 import type { BaseProps } from "@gs/types";
 import Reader from "@gs/ui/Reader";
-import { proseWidth } from "@gs/ui/Section";
-import { Caption } from "@gs/ui/Text";
+import TableOfContent from "@gs/ui/TableOfContent";
 
 import type { SummaryItem } from "../types";
 import { createTimeline, createTocFromLifeline } from "./timeline-helpers";
 import SummaryTimelineCard from "./TimelineCard";
-import TableOfContent from "@gs/ui/TableOfContent";
 
 export interface SummaryTimelineProps extends BaseProps {
   items: SummaryItem[];
 }
 
+/** Newest first, grouped by year; the years feed the table of contents. */
 export default function SummaryTimeline(
   props: SummaryTimelineProps,
 ): JSX.Element | null {
@@ -30,56 +25,22 @@ export default function SummaryTimeline(
   return (
     <Reader
       {...rest}
-      className={clsx(
-        proseWidth,
-        "md:!min-w-0",
-        "flex w-full flex-col gap-12 border-l border-divider py-12 pl-4",
-      )}
+      className="max-w-[46rem]"
       leftColumn={<TableOfContent toc={toc} />}
     >
-      {timeline.map((item) => {
-        if ("model" in item) {
-          return <SummaryTimelineCard key={item.id} item={item} />;
-        }
+      <ol className="timeline">
+        {timeline.map((item) => {
+          if ("model" in item) {
+            return <SummaryTimelineCard key={item.id} item={item} />;
+          }
 
-        return <TimelineDivider key={item.id} {...item} />;
-      })}
+          return (
+            <li key={item.id} id={item.id} className="year scroll-mt-24">
+              {item.children?.toString().padStart(4, "0")}
+            </li>
+          );
+        })}
+      </ol>
     </Reader>
   );
-}
-
-interface TimelineDividerProps {
-  id: string;
-  type: "year";
-  children: React.ReactNode;
-}
-
-function TimelineDivider({
-  id,
-  type,
-  children,
-}: TimelineDividerProps): JSX.Element | null {
-  if (type === "year") {
-    const linkId = id;
-
-    return (
-      <Link
-        to={{ hash: linkId }}
-        id={linkId}
-        className="scroll-mt-20 no-underline"
-      >
-        <Caption className="relative">
-          {children?.toString().padStart(4, "0")}
-          <div
-            role="presentation"
-            className={clsx(
-              "absolute -left-6 top-2 h-4 w-4 rounded-full bg-inverse",
-            )}
-          />
-        </Caption>
-      </Link>
-    );
-  }
-
-  return null;
 }

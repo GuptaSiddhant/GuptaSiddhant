@@ -16,11 +16,21 @@ function getEffectiveTheme(): ThemeName {
     : ThemeName.Light;
 }
 
-/** Switch theme immediately (no reload) and remember the choice in a cookie. */
+/**
+ * Switch theme immediately (no reload, no cross-fade) and remember the choice
+ * in a cookie so the server renders `data-theme` on the next request.
+ */
 export function toggleTheme() {
+  const root = document.documentElement;
   const next =
     getEffectiveTheme() === ThemeName.Dark ? ThemeName.Light : ThemeName.Dark;
-  document.documentElement.dataset.theme = next;
+
+  // Transitions are switched off for the frame in which the colours change.
+  root.classList.add("theme-switching");
+  root.dataset.theme = next;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => root.classList.remove("theme-switching")),
+  );
 
   const body = new FormData();
   body.set("theme", next);
@@ -34,9 +44,11 @@ export function useToggleTheme() {
 }
 
 /**
- * Works without JavaScript (a form POST that sets the cookie) and is enhanced
- * to flip the theme in place. The icon is picked by CSS, so server and client
- * markup always match.
+ * A single icon button (spec 4.14). It works without JavaScript (a form POST
+ * that sets the cookie) and is enhanced to flip the theme in place. The icon
+ * shows the theme you will switch to, and the accessible name states the
+ * action. Both are chosen by CSS (`dark:` follows data-theme or the OS), so
+ * server and client markup always match and there is no flash.
  */
 export default function ThemeToggleButton() {
   return (
@@ -44,16 +56,20 @@ export default function ThemeToggleButton() {
       <input type="hidden" name="theme" value="toggle" />
       <button
         type="submit"
-        aria-label="Toggle dark mode"
-        title="Toggle dark mode"
-        className="flex-center size-10 rounded-md text-text-muted hover:bg-surface-2 hover:text-text"
+        className="btn btn-icon"
         onClick={(event) => {
           event.preventDefault();
           toggleTheme();
         }}
       >
-        <Sun className="hidden dark:block" aria-hidden="true" />
-        <Moon className="dark:hidden" aria-hidden="true" />
+        <Sun className="icon hidden dark:block" aria-hidden="true" />
+        <Moon className="icon dark:hidden" aria-hidden="true" />
+        <span className="visually-hidden dark:hidden">
+          Switch to dark theme
+        </span>
+        <span className="visually-hidden hidden dark:block">
+          Switch to light theme
+        </span>
       </button>
     </form>
   );
