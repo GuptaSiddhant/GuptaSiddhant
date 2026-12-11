@@ -1,5 +1,3 @@
-import { redirect } from "react-router";
-
 import { ModelName } from "@gs/models";
 import Database from "@gs/service/database.server";
 
@@ -36,13 +34,3 @@ export async function getAboutSkills() {
 }
 
 export { AboutInfo, Skills };
-
-export function redirectToAbout(path?: string) {
-  const pathWithoutSlash =
-    path
-      ?.split("/")
-      .filter((t) => t !== "")
-      .join("-") || "";
-
-  return redirect(`/about/#${pathWithoutSlash}`, 301);
-}

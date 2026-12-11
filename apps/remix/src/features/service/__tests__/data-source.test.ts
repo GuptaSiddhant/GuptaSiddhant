@@ -125,7 +125,7 @@ function describeDataSourceContract(name: string, get: () => DataSource) {
         expect(item).toMatchObject({
           model: "projects",
           title: expect.any(String),
-          linkUrl: expect.stringMatching(/^\/projects\/.+\/$/),
+          linkUrl: expect.stringMatching(/^\/work\/.+$/),
         });
         expect(typeof item.draft).toBe("boolean");
       }

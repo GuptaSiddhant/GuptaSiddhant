@@ -1,113 +1,119 @@
+import { ArrowUpRight, Download, Mail } from "lucide-react";
 import { useId } from "react";
 
+import { AUTHOR_NAME, SITE_ROLE } from "@gs/constants";
+import { toHeroStack } from "@gs/home/helpers";
 import { type AboutInfo } from "@gs/models/about-info.model";
-import type { CareerProps } from "@gs/models/career.model";
 import { ButtonLink } from "@gs/ui/Button";
-import { ExternalLink } from "@gs/ui/Link";
 import TerminalChip from "@gs/ui/TerminalChip";
 import TitleBlock from "@gs/ui/TitleBlock";
-import { formatList } from "@gs/utils/format";
+import { PATHS } from "@gs/utils/paths";
 
-/** Title text with `{{adjectives}}` / `{{techStack}}` placeholders resolved. */
-function renderHeroTitle(about: AboutInfo) {
-  const { techStack = [], hero } = about;
-  const { title = "", adjectives = [] } = hero ?? {};
-
-  // Nothing rotates on its own: the first adjective is the one emphasised
-  // phrase, and the tech stack is spelled out.
-  return title
-    .split(/{{(.*?)}}/)
-    .map((text, index) =>
-      text === "adjectives" ? (
-        adjectives[0] ? (
-          <em key={index.toString()}>{adjectives[0]}</em>
-        ) : null
-      ) : text === "techStack" ? (
-        formatList(techStack.slice(0, 3))
-      ) : (
-        text
-      ),
-    );
+export interface HomeHeroSectionProps {
+  about: AboutInfo;
+  employer?: { name: string; city?: string; url?: string };
 }
 
 /**
  * Home hero (spec 2.1): eyebrow, display headline, lede, actions and a title
- * block. Every field is guarded, so it renders with any of them missing.
+ * block. Every field of `about` is guarded, so it renders with any of them
+ * missing. The headline is the LCP element (no image, no blocked font).
  */
 export default function HomeHeroSection({
   about,
-  currentCompany,
-}: {
-  about: AboutInfo;
-  currentCompany?: CareerProps;
-}): JSX.Element {
+  employer,
+}: HomeHeroSectionProps): JSX.Element {
   const headingId = useId();
-  const { title, terminalResume, techStack = [], link } = about;
-  const company = currentCompany?.company;
-  const companyUrl = currentCompany?.links?.find(
-    ({ type }) => type === "homepage",
-  )?.url;
+  const { terminalResume, link } = about;
+  const name = about.name || AUTHOR_NAME;
+  const stack = toHeroStack(about.techStack);
+  const city = employer?.city ?? "Helsinki";
 
   return (
     <section aria-labelledby={headingId} className="hero">
       <div className="hero-grid">
         <div>
-          {title ? (
-            <p className="label flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-accent"
-              />
-              {title}
-            </p>
-          ) : null}
+          <p className="label flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-accent"
+            />
+            <span>
+              {SITE_ROLE}
+              <span className="wide-only"> · {city}</span>
+            </span>
+          </p>
 
-          <h1 id={headingId}>{renderHeroTitle(about)}</h1>
+          {/* TODO(owner): confirm the headline. "lead the teams" must be true as stated (spec 5.2, open question 4). */}
+          <h1 id={headingId}>
+            I design the architecture and lead the teams behind{" "}
+            <em>fast, accessible</em> web products.
+          </h1>
 
           <p className="lede">
-            I am a <strong>{title}</strong> with a drive for creating beautiful
-            web and mobile apps
-            {techStack.length > 0 ? ` with ${formatList(techStack)}` : ""}.
-            {company ? (
+            {name}.{" "}
+            {/* TODO(owner): confirm "10+ years" and the "AI workflows in production" focus (spec 5.2). */}
+            <strong>10+ years</strong> designing, scaling and delivering digital
+            products, from startup MVPs to enterprise-grade web and mobile
+            applications.
+            {employer ? (
               <>
                 {" "}
-                Currently applying my skills at{" "}
-                <ExternalLink href={companyUrl}>
-                  <strong>{company}</strong>
-                </ExternalLink>
-                .
+                Currently at <strong>{employer.name}</strong>, working on
+                full-stack web, technical architecture and AI workflows in
+                production.
               </>
             ) : null}
           </p>
 
           <div className="btn-row">
-            <ButtonLink variant="primary" href="/about">
-              Read more about me
+            <ButtonLink variant="primary" href={PATHS.contact}>
+              <Mail className="icon" aria-hidden="true" />
+              Get in touch
             </ButtonLink>
             <ButtonLink variant="secondary" href="/resume.pdf">
-              Résumé PDF
+              <Download className="icon" aria-hidden="true" />
+              Résumé <span className="font-mono text-text-subtle">PDF</span>
             </ButtonLink>
-            {link?.linkedin ? (
-              <ButtonLink variant="ghost" href={link.linkedin}>
-                LinkedIn
-              </ButtonLink>
-            ) : null}
-            {link?.github ? (
-              <ButtonLink variant="ghost" href={link.github}>
-                GitHub
-              </ButtonLink>
+            {link?.linkedin || link?.github ? (
+              <span className="btn-group">
+                {link.linkedin ? (
+                  <ButtonLink variant="ghost" href={link.linkedin}>
+                    LinkedIn
+                    <ArrowUpRight className="icon" aria-hidden="true" />
+                  </ButtonLink>
+                ) : null}
+                {link.github ? (
+                  <ButtonLink variant="ghost" href={link.github}>
+                    GitHub
+                    <ArrowUpRight className="icon" aria-hidden="true" />
+                  </ButtonLink>
+                ) : null}
+              </span>
             ) : null}
           </div>
         </div>
 
+        {/* TODO(owner): confirm the Experience, Focus and Based rows (spec 5.2). */}
         <TitleBlock
-          badge={company}
+          badge={
+            employer
+              ? [employer.name, employer.city].filter(Boolean).join(" · ")
+              : undefined
+          }
           rows={[
-            { label: "Role", value: title },
+            { label: "Role", value: SITE_ROLE },
             {
-              label: "Stack",
-              value: techStack.length > 0 ? techStack.join(", ") : undefined,
+              label: "Experience",
+              value: "10+ years, startup MVPs to enterprise",
             },
+            {
+              label: "Focus",
+              value:
+                "Full-stack web · Technical architecture · AI workflows in production",
+            },
+            { label: "Stack", value: stack.join(", ") },
+            { label: "Based", value: "Helsinki, Finland · Nordics" },
           ]}
           footer={
             terminalResume?.copyText ? (

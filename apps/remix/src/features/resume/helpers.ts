@@ -3,6 +3,7 @@ import type { Style } from "@react-pdf/types";
 
 import { type AboutInfo } from "@gs/models/about-info.model";
 import { parseGetAllSearchParams } from "@gs/utils/navigation";
+import { getItemPath } from "@gs/utils/paths";
 
 import useResumeContext from "./ResumeContext";
 import { ResumeSections } from "./constants";
@@ -52,7 +53,7 @@ export function transformAboutLinkToContactLinks(
 }
 
 export function createAboutLink(domain: string, id: string) {
-  return `${domain}/about/${id}`;
+  return `${domain}${getItemPath("career", id)}`;
 }
 
 export function getFiltersFromSearchParams(searchParams: URLSearchParams): {
