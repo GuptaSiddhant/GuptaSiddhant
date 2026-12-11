@@ -1,0 +1,45 @@
+/*
+ * Experience (docs/design/spec.md 2.4). Ported from mockups/src/shared.css:
+ * the page header with the résumé card, the "earlier" list and the skills
+ * list. The timeline, rows and quotes live in components.css. Print styles
+ * make the page a plain résumé.
+ */
+@layer components {
+  .exp-head { display: grid; gap: var(--s-6); }
+  .exp-head > div { min-width: 0; }
+  @media (min-width: 64rem) {
+    .exp-head { grid-template-columns: minmax(0, 1fr) 21.5rem; column-gap: var(--s-8); align-items: end; }
+  }
+
+  .resume-card { display: grid; align-content: start; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-1); }
+  .resume-card h2 { font: 600 1.0625rem/1.3 var(--font-sans); }
+  .resume-card p { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .resume-card .btn { width: 100%; }
+
+  .subhead { font: 600 var(--text-h3)/1.3 var(--font-sans); letter-spacing: -.01em; margin-block: var(--s-7) var(--s-4); }
+  .earlier { display: grid; }
+  .earlier > li { display: grid; gap: 0 var(--s-5); padding-block: var(--s-3); border-top: 1px solid var(--color-line); font-size: .9375rem; }
+  .earlier > li:first-child { border-top-color: var(--color-line-strong); }
+  .earlier .when { font: 500 .8125rem/1.8 var(--font-mono); color: var(--color-text-subtle); }
+  @media (min-width: 48rem) { .earlier > li { grid-template-columns: 11rem minmax(0, 1fr); align-items: baseline; } }
+
+  .skills { display: grid; border-top: 1px solid var(--color-line-strong); }
+  .skills > div { display: grid; gap: var(--s-1) var(--s-5); padding-block: var(--s-4); border-bottom: 1px solid var(--color-line); }
+  .skills dt { font-weight: 600; }
+  .skills dd { color: var(--color-text-muted); line-height: 1.7; }
+  @media (min-width: 48rem) { .skills > div { grid-template-columns: 11rem minmax(0, 1fr); } }
+}
+
+/* Print: the résumé card, navigation, CTA band and chrome are not part of the page. */
+@media print {
+  .site-header, .site-footer, .cta-band, .resume-card, .terminal, .skip-link, [data-print="hide"] { display: none !important; }
+  :root, :root[data-theme] { color-scheme: light; }
+  body { background: #fff !important; color: #000 !important; }
+  .exp-head { display: block; }
+  .section { padding-block: 1.25rem; break-inside: auto; }
+  .sheet { display: block; }
+  .sheet > .margin { margin-bottom: .25rem; }
+  .timeline > li, .quote, .skills > div, .rows > li, .earlier > li { break-inside: avoid; }
+  a { color: inherit !important; text-decoration: none; }
+  .link-arrow .icon, .link-arrow svg { display: none; }
+}

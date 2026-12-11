@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { type ReactNode } from "react";
 
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 import Badge from "./Badge";
@@ -69,11 +70,23 @@ export default function TimelineItem({
         ) : null}
         {links.length > 0 ? (
           <p className="links">
-            {links.map(({ label, href }) => (
-              <a key={href} href={href} className="link">
-                {label}
-              </a>
-            ))}
+            {links.map(({ label, href }) =>
+              href.startsWith("/") ? (
+                <Link
+                  key={href}
+                  to={href}
+                  prefetch="intent"
+                  className="link-arrow"
+                >
+                  {label}
+                  <ArrowRight className="icon" aria-hidden="true" />
+                </Link>
+              ) : (
+                <a key={href} href={href} className="link">
+                  {label}
+                </a>
+              ),
+            )}
           </p>
         ) : null}
       </div>

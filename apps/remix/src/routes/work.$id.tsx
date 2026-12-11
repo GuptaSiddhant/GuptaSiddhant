@@ -65,8 +65,8 @@ export function ErrorBoundary() {
   return (
     <ErrorSection
       error={useRouteError()}
-      caption="Error 404"
-      title="Project not found"
+      notFoundTitle="This project doesn’t exist."
+      title="Problem with this project."
     />
   );
 }

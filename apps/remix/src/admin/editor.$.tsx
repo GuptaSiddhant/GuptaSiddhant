@@ -77,8 +77,8 @@ export default function Error404(): JSX.Element | null {
 export function ErrorBoundary() {
   return (
     <ErrorSection
-      caption={"Error 404"}
-      title="Editor id not found"
+      status={404}
+      notFoundTitle="Editor id not found"
       message="Oops! Looks like you tried to visit an entry that does not exist."
       error={useRouteError()}
     />

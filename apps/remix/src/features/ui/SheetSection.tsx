@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { type ReactNode, useId } from "react";
 
 import { Link } from "react-router";
@@ -19,7 +19,8 @@ export default function SheetSection({
   label: string;
   heading: string;
   hideHeading?: boolean;
-  more?: { to: string; label: string };
+  /** `external` shows the ↗ icon for a link that leaves the site. */
+  more?: { to: string; label: string; external?: boolean };
   children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
@@ -47,7 +48,11 @@ export default function SheetSection({
                   className="link-arrow more"
                 >
                   {more.label}
-                  <ArrowRight className="icon" aria-hidden="true" />
+                  {more.external ? (
+                    <ArrowUpRight className="icon ne" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="icon" aria-hidden="true" />
+                  )}
                 </Link>
               ) : null}
             </div>
