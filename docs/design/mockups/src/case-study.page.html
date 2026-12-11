@@ -1,0 +1,144 @@
+<!-- title: React Table UI — Case study — Siddhant Gupta |desc: How Siddhant Gupta built React Table UI, an out-of-the-box, type-safe table component around the headless React-Table library. |nav: Work -->
+<article>
+<header class="cs-head"><div class="container">
+  <a class="crumb" href="work.html">{{back}}All work</a>
+  <p class="label" style="margin-top:var(--s-6)"><b>Case study</b> · Open source · 2021</p>
+  <h1>React Table UI</h1>
+  <p class="lede">An out-of-the-box React table component built around the headless React-Table library, so developers get to a first functional render without wiring up every plugin and type themselves.</p>
+  <dl class="factbar">
+    <div><dt class="label">Role</dt><dd>Author &amp; maintainer: API design, UI design, implementation, documentation</dd></div>
+    <div><dt class="label">Timeline</dt><dd>April – June 2021</dd></div>
+    <div><dt class="label">Context</dt><dd>Open-source library, published under KALPIK Studio</dd></div>
+    <div><dt class="label">Links</dt><dd><a class="link" href="https://react-table-ui.js.org/">Documentation</a><a class="link" href="https://github.com/GuptaSiddhant/react-table-ui/">GitHub</a><a class="link" href="https://www.npmjs.com/package/react-table-ui">npm</a></dd></div>
+  </dl>
+</div></header>
+
+<div class="container cs-cover">{{figTable}}</div>
+
+<div class="container cs-layout">
+  <nav class="toc" aria-label="On this page">
+    <details class="mobile"><summary>On this page {{chev}}</summary>
+      <ol><li><a href="#context">Context</a></li><li><a href="#role">Role &amp; leadership</a></li><li><a href="#problem">Problem</a></li><li><a href="#approach">Approach &amp; architecture</a></li><li><a href="#outcome">Outcome</a></li><li><a href="#stack">Stack</a></li><li><a href="#gallery">Gallery</a></li></ol>
+    </details>
+    <div class="desktop"><span class="label">On this page</span>
+      <ol><li><a href="#context" aria-current="true">Context</a></li><li><a href="#role">Role &amp; leadership</a></li><li><a href="#problem">Problem</a></li><li><a href="#approach">Approach &amp; architecture</a></li><li><a href="#outcome">Outcome</a></li><li><a href="#stack">Stack</a></li><li><a href="#gallery">Gallery</a></li></ol>
+    </div>
+  </nav>
+
+  <div class="cs-body">
+    <section class="cs-section" id="context" aria-labelledby="context-h">
+      <span class="label"><b>01</b></span><h2 id="context-h">Context</h2>
+      <div class="prose">
+        <p>I have used React-Table extensively at work and was amazed by the sheer number of options it provides for building a functional table or grid in React applications. With the introduction of Hooks, the library moved to a headless approach: the logic is provided through hooks and plugins, and consumers build their own UI around it.</p>
+        <blockquote><p>The project is dedicated to the work done on <a href="http://react-table.tanstack.com/">React-Table</a> by Tanner Linsley. I have personally used the library and wanted to contribute back to it.</p></blockquote>
+      </div>
+    </section>
+
+    <section class="cs-section" id="role" aria-labelledby="role-h">
+      <span class="label"><b>02</b></span><h2 id="role-h">Role &amp; leadership</h2>
+      <div class="prose">
+        <p>I designed and built the library end to end: the public API and its defaults, the visual design in Figma, the TypeScript types, and the documentation site.</p>
+        <ul>
+          <li><strong>Decisions I owned.</strong> <span class="placeholder">[which trade-offs were yours: API surface, defaults, dependency policy]</span></li>
+          <li><strong>Who I worked with.</strong> <span class="placeholder">[contributors, early adopters, feedback loop]</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cs-section" id="problem" aria-labelledby="problem-h">
+      <span class="label"><b>03</b></span><h2 id="problem-h">Headless is great, until you need a table by Friday.</h2>
+      <div class="prose">
+        <p>The headless approach with plugins suits experienced developers and companies with ample resources to work out what they need and how everything fits together. It becomes a problem for newer developers and teams with limited time.</p>
+        <ul>
+          <li>Integrating every plugin and feature into an accessible, usable interface is a big challenge, and the learning curve is steep.</li>
+          <li>The library ships no type declarations; the community-driven types need careful composition.</li>
+        </ul>
+        <p>So I set out to build a helper library for developers who want the power of React-Table without the work needed to get to the first functional render.</p>
+      </div>
+    </section>
+
+    <section class="cs-section" id="approach" aria-labelledby="approach-h">
+      <span class="label"><b>04</b></span><h2 id="approach-h">Approach &amp; architecture</h2>
+      <div class="prose">
+        <p>React Table UI is a single component that ships a pre-built UI integrated with almost all of React-Table’s plugins, and adopts sensible defaults for most use cases. A dataset is the only required input.</p>
+      </div>
+      <figure class="fig" style="margin-block:var(--s-6)">
+        <div class="figure-ph" style="aspect-ratio:auto">
+          <svg viewBox="0 0 720 300" role="img" aria-labelledby="arch-t arch-d" fill="none" stroke="currentColor" font-family="var(--font-mono)" font-size="11">
+            <title id="arch-t">Architecture of React Table UI</title>
+            <desc id="arch-d">Your application passes a typed dataset to the React Table UI component. React Table UI provides the user interface, sensible defaults, type declarations and localisation, and delegates table logic to React-Table hooks and plugins such as sorting, filtering, pagination, row selection and sticky columns.</desc>
+            <rect x="24" y="24" width="672" height="52" rx="6" fill="var(--bg)"/><text x="44" y="46" class="tf">YOUR APP</text><text x="44" y="63" class="tf" style="fill:var(--text)">&lt;ReactTableUI data={data} title="Users" /&gt;</text>
+            <path d="M360 76v28M354 96l6 8 6-8" class="a"/><text x="374" y="94" class="tf">data: User[]</text>
+            <rect x="24" y="104" width="672" height="84" rx="6" class="a" fill="var(--accent-subtle)"/><text x="44" y="126" style="fill:var(--accent)" stroke="none">REACT TABLE UI</text>
+            <g stroke="var(--accent)" fill="var(--surface)"><rect x="44" y="138" width="146" height="34" rx="4"/><rect x="202" y="138" width="146" height="34" rx="4"/><rect x="360" y="138" width="158" height="34" rx="4"/><rect x="530" y="138" width="146" height="34" rx="4"/></g>
+            <g style="fill:var(--text)" stroke="none"><text x="56" y="159">Pre-built UI</text><text x="214" y="159">Sensible defaults</text><text x="372" y="159">Type declarations</text><text x="542" y="159">Locale &amp; theming</text></g>
+            <path d="M360 188v28M354 208l6 8 6-8" class="a"/><text x="374" y="206" class="tf">options, plugin hooks</text>
+            <rect x="24" y="216" width="672" height="60" rx="6" fill="var(--bg)" stroke-dasharray="4 4"/><text x="44" y="238" class="tf">REACT-TABLE (HEADLESS)</text><text x="44" y="258" class="tf" style="fill:var(--text)">useSortBy · useFilters · useGlobalFilter · usePagination · useRowSelect · useExpanded · sticky</text>
+          </svg>
+        </div>
+        <figcaption><span class="n">FIG. 1</span><span>The UI layer owns presentation, defaults and types; table logic stays in React-Table’s hooks and plugins.</span></figcaption>
+      </figure>
+      <div class="prose">
+        <h3>Design principles</h3>
+        <ul>
+          <li><strong>Sensible defaults.</strong> The library works out of the box with just a dataset. Sorting, filtering, global search, pagination, row selection, sticky headers and column resizing can each be switched off.</li>
+          <li><strong>Type-safe.</strong> Built with TypeScript, with in-line documentation for every option and a pre-composed type declaration for React-Table.</li>
+          <li><strong>Customisable and transparent.</strong> Style, theme, actions, locale and components can be overridden; inner state is reachable through callbacks and refs.</li>
+          <li><strong>Accessible and responsive.</strong> The rendered table follows web accessibility guidelines, with keyboard navigation in progress.</li>
+        </ul>
+        <h3>The smallest useful example</h3>
+        <p>Column headers are created from the data keys. Extending <code>DataType</code> gives the component enough information to type actions and behaviours.</p>
+      </div>
+      <div class="codeblock" style="margin-top:var(--s-5)">
+        <div class="cb-head"><span>App.tsx</span><button type="button">{{copy}}Copy<span class="vh"> code</span></button></div>
+<pre tabindex="0" role="region" aria-label="Code example: App.tsx"><code><span class="k">import</span> ReactTableUI, { <span class="k">type</span> DataType } <span class="k">from</span> <span class="s">"react-table-ui"</span>
+
+<span class="k">interface</span> User <span class="k">extends</span> DataType {
+  name: <span class="k">string</span>
+  age: <span class="k">number</span>
+}
+
+<span class="k">function</span> App() {
+  <span class="c">// Static here; usually fetched and server-paginated.</span>
+  <span class="k">const</span> data: User[] = useMemo(() =&gt; [
+    { name: <span class="s">"Abc Xyx"</span>, age: 20 },
+    { name: <span class="s">"Def Uvw"</span>, age: 25 },
+  ], [])
+
+  <span class="k">return</span> &lt;ReactTableUI data={data} title=<span class="s">"Users"</span> /&gt;
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="cs-section" id="outcome" aria-labelledby="outcome-h">
+      <span class="label"><b>05</b></span><h2 id="outcome-h">Outcome</h2>
+      <dl class="metrics">
+        <div><dt>Production bundle, unzipped, with styles and without types</dt><dd class="v">~36 KB</dd></div>
+        <div><dt>npm downloads to date</dt><dd class="v"><span class="placeholder">[metric]</span></dd></div>
+        <div><dt>GitHub stars and contributors</dt><dd class="v"><span class="placeholder">[metric]</span></dd></div>
+      </dl>
+      <div class="prose" style="margin-top:var(--s-5)">
+        <p>The library is published on npm with online API documentation and a server-pagination example on CodeSandbox. <span class="placeholder">[what changed for teams using it; what you would do differently]</span></p>
+      </div>
+    </section>
+
+    <section class="cs-section" id="stack" aria-labelledby="stack-h">
+      <span class="label"><b>06</b></span><h2 id="stack-h">Stack</h2>
+      <dl class="stack">
+        <div><dt>Language</dt><dd>TypeScript</dd></div>
+        <div><dt>Runtime</dt><dd>React 16.8+ (Hooks)</dd></div>
+        <div><dt>Built on</dt><dd><span class="mono">react-table</span>, <span class="mono">react-table-sticky</span>, <span class="mono">@types/react-table</span></dd></div>
+        <div><dt>Design</dt><dd>Figma</dd></div>
+      </dl>
+    </section>
+
+    <section class="cs-section" id="gallery" aria-labelledby="gallery-h">
+      <span class="label"><b>07</b></span><h2 id="gallery-h">Gallery</h2>
+      <figure class="fig">{{figTable}}<figcaption><span class="n">FIG. 2</span><span>Default setup of React-Table-UI with server-fetched data.</span></figcaption></figure>
+    </section>
+
+    <a class="next" href="#fa-harmony"><span class="label">Next case study</span><span class="t serif">FA Harmony {{arrow}}</span><span class="muted">A React meta-framework for enterprise applications at FA Solutions.</span></a>
+  </div>
+</div>
+</article>
+{{cta}}
