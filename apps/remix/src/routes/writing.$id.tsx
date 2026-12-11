@@ -1,5 +1,4 @@
 import {
-  Link,
   type LoaderFunctionArgs,
   data,
   redirect,
@@ -7,72 +6,41 @@ import {
   useRouteError,
 } from "react-router";
 
-import { EditIcon } from "@gs/icons";
-import {
-  type BlogPostProps,
-  getBlogPost,
-  getBlogPostCrossSell,
-} from "@gs/models/blog.server";
 import { getAuthUser } from "@gs/service/auth.server";
-import type { SummaryItem } from "@gs/summary";
-import SummarySlider from "@gs/summary/SummarySlider";
-import Divider from "@gs/ui/Divider";
 import { ErrorSection } from "@gs/ui/Error";
-import Hero from "@gs/ui/Hero";
-import Mdx from "@gs/ui/Mdx";
-import Reader from "@gs/ui/Reader";
-import ShareTray from "@gs/ui/ShareTray";
-import TableOfContent, { type TocItem } from "@gs/ui/TableOfContent";
-import Tags from "@gs/ui/Tags";
-import { H2 } from "@gs/ui/Text";
 import { getErrorMessage } from "@gs/utils/error";
-import { PATHS } from "@gs/utils/paths";
-import { extractTocFromMdx, transformContentToMdx } from "@gs/utils/mdx";
 import {
   type MetaArgs,
   type MetaDescriptors,
   generateArticleMeta,
 } from "@gs/utils/meta";
-
-interface LoaderData {
-  post: BlogPostProps;
-  url: string;
-  mdx?: string;
-  toc?: TocItem[];
-  crossSell: SummaryItem[];
-  isAuthenticated: boolean;
-}
+import { PATHS } from "@gs/utils/paths";
+import Article from "@gs/writing/Article";
+import { getArticlePage } from "@gs/writing/writing.server";
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const id = params.id;
   if (!id) {
-    throw new Error("Blog post id is required");
+    throw new Response("Post id is required", { status: 400 });
   }
 
   const isAuthenticated = Boolean(await getAuthUser(request));
 
   try {
-    const { content, ...post } = await getBlogPost(id);
-    if (!isAuthenticated && post.draft) {
+    const article = await getArticlePage(id, isAuthenticated);
+    // Drafts only render for signed-in editors.
+    if (!isAuthenticated && article.post.draft) {
       return redirect(PATHS.writing);
     }
 
-    const mdx = transformContentToMdx(content);
-    const toc = extractTocFromMdx(mdx);
-    const crossSell = await getBlogPostCrossSell(id);
-
-    return data<LoaderData>({
-      post,
-      url: request.url,
-      mdx,
-      toc,
-      crossSell,
-      isAuthenticated,
-    });
+    return data({ ...article, url: request.url, isAuthenticated });
   } catch (e) {
+    if (e instanceof Error && e.name === "NotFoundError") {
+      throw data(`Post '${id}' not found`, { status: 404 });
+    }
     const message = getErrorMessage(e);
     const reason = __IS_DEV__ ? `Reason: ${message}` : "";
-    throw new Error(`Failed to load blog post '${id}'. ${reason}`);
+    throw new Error(`Failed to load post '${id}'. ${reason}`);
   }
 }
 
@@ -89,69 +57,16 @@ export function meta({
   });
 }
 
-export default function BlogPostDetails(): JSX.Element {
-  const {
-    post,
-    url,
-    mdx,
-    toc = [],
-    crossSell,
-    isAuthenticated,
-  } = useLoaderData<LoaderData>();
-  const { id, title, subtitle, description, cover, icon, tags = [] } = post;
-
-  return (
-    <>
-      <Hero>
-        <Hero.Header
-          caption={{
-            to: PATHS.writing,
-            label: "Blog",
-            icon: "back",
-          }}
-          title={title}
-          subtitle={subtitle}
-        >
-          {isAuthenticated ? (
-            <Link
-              to={`/admin/editor/blog/${id}`}
-              className="w-max"
-              aria-label="Edit"
-            >
-              <EditIcon aria-hidden="true" />
-            </Link>
-          ) : null}
-        </Hero.Header>
-
-        <Hero.Description description={description}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Tags.List tags={tags.sort()} className="justify-start" />
-            <ShareTray url={url} title={title} text={subtitle} />
-          </div>
-        </Hero.Description>
-
-        <Hero.Image src={cover} alt={title} icon={icon} />
-      </Hero>
-
-      <Reader id="main-content" leftColumn={<TableOfContent toc={toc} />}>
-        <Mdx mdx={mdx} />
-      </Reader>
-
-      <Divider />
-
-      <SummarySlider items={crossSell} crossSell>
-        <H2>More like this</H2>
-      </SummarySlider>
-    </>
-  );
+export default function WritingArticle(): JSX.Element {
+  return <Article {...useLoaderData<typeof loader>()} />;
 }
 
 export function ErrorBoundary() {
   return (
     <ErrorSection
       error={useRouteError()}
-      caption="Error 404"
-      title="Blog post not found"
+      notFoundTitle="This post doesn’t exist."
+      title="Problem with this post."
     />
   );
 }
