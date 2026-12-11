@@ -3,6 +3,7 @@ import { getBlogSummaryItems } from "@gs/models/blog.server";
 import { getCareerSummaryItems } from "@gs/models/career.server";
 import { getEducationSummaryItems } from "@gs/models/education.server";
 import { getProjectsSummaryItems } from "@gs/models/projects.server";
+import { getItemPath } from "@gs/utils/paths";
 
 const apiTypes: Record<
   string,
@@ -97,7 +98,7 @@ function generateLinkUrlBuilder(origin?: string, linkPath?: string) {
   return function <T extends { id?: string }>(data: T, id?: string) {
     return {
       ...data,
-      linkUrl: [origin, linkPath, data.id || id].filter(Boolean).join("/"),
+      linkUrl: `${origin ?? ""}${getItemPath(linkPath ?? "", String(data.id || id))}`,
     };
   };
 }

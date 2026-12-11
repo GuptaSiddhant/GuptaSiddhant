@@ -1,25 +1,34 @@
 import type { WebSite, WithContext } from "schema-dts";
 
+import { SITE_DESCRIPTION, SITE_ROLE, SITE_TITLE } from "@gs/constants";
 import { ThemeName, getThemeFromThemeName } from "@gs/theme";
 import type { MetaArgs, MetaDescriptors } from "@gs/types";
+import { trimTrailingSlash } from "@gs/utils/paths";
 
 import type { RootLoaderData } from ".";
 
 type RootMetaArgs = MetaArgs<() => RootLoaderData>;
 
-const domainUrl = "https://GuptaSiddhant.com";
+const domainUrl = "https://guptasiddhant.com";
 const thumbnailUrl =
-  "https://GuptaSiddhant.com/assets/android-chrome-512x512.png";
+  "https://guptasiddhant.com/assets/android-chrome-512x512.png";
 
 export default function meta({
   loaderData: data,
+  location,
 }: RootMetaArgs): MetaDescriptors {
   const themeName = data?.themeName;
   const isPwa = data?.isPwa ?? false;
   const name = data?.about?.name ?? "Siddhant Gupta";
   const shortName = data?.about?.shortName ?? "GS";
-  const jobTitle = data?.about?.title;
-  const description = "Webfolio of a creator.";
+  // The positioning is code-level (spec 1.1), not read from the database.
+  const jobTitle = SITE_ROLE;
+  const description = SITE_DESCRIPTION;
+  const canonicalUrl = `${domainUrl}${trimTrailingSlash(location?.pathname ?? "/")}`;
+  const sameAs = [
+    data?.about?.link?.github,
+    data?.about?.link?.linkedin,
+  ].filter((url): url is string => Boolean(url));
 
   const themeColor = getThemeFromThemeName(themeName).bg.default;
   const lightColor = getThemeFromThemeName(ThemeName.Light).bg.default;
@@ -60,11 +69,13 @@ export default function meta({
       name,
       gender: "male",
       jobTitle,
+      ...(sameAs.length > 0 ? { sameAs } : {}),
     },
   } satisfies WithContext<WebSite>;
 
   return [
-    { title: name },
+    { title: SITE_TITLE },
+    { tagName: "link", rel: "canonical", href: canonicalUrl },
     { charset: "utf-8" },
 
     { name: "description", content: description },
@@ -76,9 +87,9 @@ export default function meta({
     { name: "msapplication-config", content: "/assets/browserconfig.xml" },
 
     // Open graph
-    { property: "og:title", content: name },
+    { property: "og:title", content: SITE_TITLE },
     { property: "og:description", content: description },
-    { property: "og:url", content: domainUrl },
+    { property: "og:url", content: canonicalUrl },
     { property: "og:locale", content: "en_GB" },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: shortName },
@@ -87,7 +98,7 @@ export default function meta({
     // Twitter
     { name: "twitter:creator", content: "@guptasiddhant9" },
     { name: "twitter:card", content: "summary" },
-    { name: "twitter:title", content: name },
+    { name: "twitter:title", content: SITE_TITLE },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: thumbnailUrl },
 

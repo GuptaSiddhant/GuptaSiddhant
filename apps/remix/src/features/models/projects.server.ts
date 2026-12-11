@@ -30,8 +30,9 @@ export async function getProjectsKeys() {
   return db.queryKeys();
 }
 
-export async function getProjectsSummaryItems() {
-  return querySummaryItemsByModelName(modelName);
+/** Published items; drafts are included only for signed-in editors. */
+export async function getProjectsSummaryItems(includeDrafts = false) {
+  return querySummaryItemsByModelName(modelName, includeDrafts);
 }
 
 export async function getProject(id: string): Promise<ProjectProps> {

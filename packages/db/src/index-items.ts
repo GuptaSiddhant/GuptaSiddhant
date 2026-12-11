@@ -36,6 +36,21 @@ type Row =
   | typeof schema.career.$inferSelect
   | typeof schema.education.$inferSelect;
 
+/**
+ * Public path of an item: projects live under /work, posts under /writing,
+ * career and education entries are anchors on /experience.
+ */
+function itemPath(model: IndexModel, id: string): string {
+  switch (model) {
+    case "projects":
+      return `/work/${id}`;
+    case "blog":
+      return `/writing/${id}`;
+    default:
+      return `/experience#${id}`;
+  }
+}
+
 const orUndef = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
 
 export function toIndexItem(model: IndexModel, row: Row): IndexItem {
@@ -61,7 +76,7 @@ export function toIndexItem(model: IndexModel, row: Row): IndexItem {
     id: row.id,
     title,
     model,
-    linkUrl: `/${model}/${row.id}/`,
+    linkUrl: itemPath(model, row.id),
     subtitle: orUndef(subtitle) || undefined,
     description: orUndef(row.description),
     date: date ? date.toISOString() : undefined,

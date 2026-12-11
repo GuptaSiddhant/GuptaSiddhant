@@ -22,8 +22,9 @@ export async function getCareerKeys() {
   return db.queryKeys();
 }
 
-export async function getCareerSummaryItems() {
-  return querySummaryItemsByModelName(modelName);
+/** Published items; drafts are included only for signed-in editors. */
+export async function getCareerSummaryItems(includeDrafts = false) {
+  return querySummaryItemsByModelName(modelName, includeDrafts);
 }
 
 export async function getCareerAssociatedProjects(id: string) {

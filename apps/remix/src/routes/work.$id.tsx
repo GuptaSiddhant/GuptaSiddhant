@@ -30,6 +30,7 @@ import { H2 } from "@gs/ui/Text";
 import { getErrorMessage } from "@gs/utils/error";
 import { extractTocFromMdx, transformContentToMdx } from "@gs/utils/mdx";
 import { generateArticleMeta } from "@gs/utils/meta";
+import { PATHS } from "@gs/utils/paths";
 
 interface LoaderData {
   project: ProjectProps;
@@ -52,8 +53,8 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
   try {
     const { content, association, ...project } = await getProject(id);
 
-    if (!__IS_DEV__ && project?.draft) {
-      return redirect("/projects/");
+    if (!isAuthenticated && project?.draft) {
+      return redirect(PATHS.work);
     }
 
     const mdx = transformContentToMdx(content);
@@ -85,7 +86,7 @@ export function meta({
   return generateArticleMeta(data?.project, {
     url: data?.url,
     id: params.id,
-    section: "Project",
+    section: "Work",
     matches,
   });
 }
@@ -107,7 +108,7 @@ export default function ProjectDetails(): JSX.Element {
       <Hero>
         <Hero.Header
           caption={{
-            to: "/projects",
+            to: PATHS.work,
             label: "Project",
             icon: "back",
           }}
@@ -125,7 +126,10 @@ export default function ProjectDetails(): JSX.Element {
           ) : null}
           {associationItem?.icon ? (
             <Link
-              to={associationItem.linkUrl || `/about/${associationItem.id}`}
+              to={
+                associationItem.linkUrl ||
+                `${PATHS.experience}#${associationItem.id}`
+              }
               title={associationItem.subtitle || associationItem.title}
             >
               <img

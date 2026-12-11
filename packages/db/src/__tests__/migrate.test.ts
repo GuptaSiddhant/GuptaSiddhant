@@ -144,7 +144,7 @@ describe("backup -> transform -> libSQL", () => {
     const dates = projects.map((p) => p.date!);
     expect(dates).toEqual([...dates].sort().reverse());
     const arcadia = projects.find((p) => p.id === "arcadia")!;
-    expect(arcadia.linkUrl).toBe("/projects/arcadia/");
+    expect(arcadia.linkUrl).toBe("/work/arcadia");
     expect(arcadia.duration).toBe("January 2019 - February 2019");
     expect(arcadia.cover).toBe("/arcadia/arcadia-cover.jpg");
 

@@ -10,6 +10,7 @@ import Search from "@gs/search";
 import { Toaster } from "@gs/toaster";
 import { FAB } from "@gs/ui/Button";
 import CtaBand from "@gs/ui/CtaBand";
+import { PATHS } from "@gs/utils/paths";
 
 import Footer from "./Footer";
 import Logo from "./Logo";
@@ -22,7 +23,14 @@ export interface AppLayoutProps {
 }
 
 /** Pages that close with the footer only (no CTA band). */
-const NO_CTA_PATHS = ["/admin", "/login", "/logout", "/graphiql", "/resume"];
+const NO_CTA_PATHS = [
+  "/admin",
+  "/login",
+  "/logout",
+  "/graphiql",
+  "/resume",
+  PATHS.contact,
+];
 
 /**
  * The page shell. Landmarks: `header` (brand and primary `nav`), `main#main`
@@ -86,8 +94,9 @@ export default function AppLayout({ children }: AppLayoutProps): JSX.Element {
 
           {showCta ? (
             <CtaBand
-              heading="Let’s talk."
-              text="Email is the fastest way to reach me."
+              heading="Hiring for a lead or architect role?"
+              // TODO(owner): confirm "work across the Nordics" (spec 5.2).
+              text="I’m based in Helsinki and work across the Nordics. Email is the fastest way to reach me."
               email={about?.link?.email?.replace(/^mailto:/, "")}
               linkedin={about?.link?.linkedin}
             />

@@ -1,5 +1,6 @@
 import { renderToString } from "@react-pdf/renderer";
 
+import { SITE_ROLE } from "@gs/constants";
 import { getAboutInfo, getAboutSkills } from "@gs/models/about.server";
 import { getCareerSummaryItems } from "@gs/models/career.server";
 import { getEducationSummaryItems } from "@gs/models/education.server";
@@ -31,11 +32,11 @@ export default async function generateResumeFromUrl(url: URL): Promise<string> {
       ResumeSections.education,
     ),
   ]);
-  const { link, name, title, terminalResume, bio } = aboutInfo;
+  const { link, name, terminalResume, bio } = aboutInfo;
 
   const resumeProps: ResumeProps = {
     name,
-    position: title,
+    position: SITE_ROLE,
     contactLinks: transformAboutLinkToContactLinks(link),
     experiences: careerList,
     educations: educationList,

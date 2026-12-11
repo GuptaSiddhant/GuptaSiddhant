@@ -24,9 +24,9 @@ describe("SkipLink", () => {
 describe("navigation links", () => {
   test("primary navigation has no external or button entries", () => {
     expect(internalNavigationLinks.map((link) => link.to)).toEqual([
-      "/projects",
-      "/about",
-      "/blog",
+      "/work",
+      "/experience",
+      "/writing",
     ]);
   });
 

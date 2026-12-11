@@ -65,7 +65,14 @@ function transformFirestoreDataToIndexItem(
         ? [data.company, data.location].filter(Boolean).join(", ")
         : data.subtitle;
 
-  const linkUrl = `/${model}/${docId}/`;
+  // Public path of the item (projects: /work, blog: /writing, the rest are
+  // anchors on /experience).
+  const linkUrl =
+    model === Model.Projects
+      ? `/work/${docId}`
+      : model === Model.Blog
+        ? `/writing/${docId}`
+        : `/experience#${docId}`;
 
   const duration = generateDurationString(data);
   const date = transformFirestoreTimestampToFormattedDate(

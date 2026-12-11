@@ -11,6 +11,7 @@ import {
   getProject,
   getProjectsSummaryItems,
 } from "@gs/models/projects.server";
+import { PATHS, getItemPath } from "@gs/utils/paths";
 
 const apiTypes: Record<
   string,
@@ -18,11 +19,10 @@ const apiTypes: Record<
     query?: () => Promise<unknown>;
     queryAll?: () => Promise<Array<{ id?: string }>>;
     queryById?: (id: string) => Promise<{ id?: string }>;
-    linkPath?: string;
   }
 > = {
   about: { query: getAboutInfo },
-  skills: { query: getAboutSkills, linkPath: "about" },
+  skills: { query: getAboutSkills },
   projects: {
     queryAll: getProjectsSummaryItems,
     queryById: getProject,
@@ -34,12 +34,10 @@ const apiTypes: Record<
   education: {
     queryAll: getEducationSummaryItems,
     queryById: getEducationItem,
-    linkPath: "about",
   },
   career: {
     queryAll: getCareerSummaryItems,
     queryById: getCareerItem,
-    linkPath: "about",
   },
 };
 
@@ -65,8 +63,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   try {
-    const { query, queryAll, queryById, linkPath = type } = apiTypes[type];
-    const enrichDataWithLinkUrl = generateLinkUrlBuilder(origin, linkPath);
+    const { query, queryAll, queryById } = apiTypes[type];
+    const enrichDataWithLinkUrl = generateLinkUrlBuilder(origin, type);
 
     if (id && queryById) {
       const data = await queryById(id);
@@ -98,11 +96,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export function CatchBoundary() {}
 
-function generateLinkUrlBuilder(origin?: string, linkPath?: string) {
+/** Adds the public URL of the item (`/work/:id`, `/writing/:id`, ...). */
+function generateLinkUrlBuilder(origin = "", type: string) {
   return function <T extends { id?: string }>(data: T, id?: string) {
-    return {
-      ...data,
-      linkUrl: [origin, linkPath, data.id || id].filter(Boolean).join("/"),
-    };
+    const path =
+      type === "about" || type === "skills"
+        ? PATHS.experience
+        : getItemPath(type, String(data.id || id));
+
+    return { ...data, linkUrl: `${origin}${path}` };
   };
 }
