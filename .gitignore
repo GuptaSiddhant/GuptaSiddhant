@@ -43,3 +43,7 @@ temp
 
 .firebase-*
 .react-router/
+
+# e2e / Lighthouse CI output
+apps/remix/.ci
+apps/remix/.lighthouseci
