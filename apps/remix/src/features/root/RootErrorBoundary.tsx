@@ -56,7 +56,8 @@ export default function RootErrorBoundary() {
       <RouterProvider navigate={navigate} useHref={useHref}>
         <AppLayout>
           <ErrorSection caption={caption} title={title} message={message}>
-            {details ? <CodeBlock>{details}</CodeBlock> : null}
+            {/* Stack traces never render in production. */}
+            {__IS_DEV__ && details ? <CodeBlock>{details}</CodeBlock> : null}
           </ErrorSection>
           <ScrollRestoration />
           <Scripts />

@@ -1,3 +1,4 @@
+import { Search as SearchIcon } from "lucide-react";
 import { type FetcherWithComponents } from "react-router";
 import { useEffect, useTransition } from "react";
 
@@ -5,7 +6,6 @@ import { CloseIcon, LoadingIcon } from "@gs/icons";
 import Button from "@gs/ui/Button";
 import Input from "@gs/ui/Input";
 
-import SearchIcon from "./SearchButton";
 import { SearchOutputData } from "./SearchOutput";
 import { isCommand } from "./commands";
 import useSearch from "./context";
@@ -60,9 +60,10 @@ export default function SearchInput({
         id="search-input"
         name="query"
         labelClassName="flex-1"
-        className="h-10 w-full pl-10"
+        className="h-14 w-full border border-line-strong pl-11 text-lg"
         type="search"
-        placeholder="Search..."
+        aria-label="Search"
+        placeholder="Search work, experience, writing"
         inputRef={inputRef}
         autoComplete="off"
         enterKeyHint="search"
@@ -71,11 +72,15 @@ export default function SearchInput({
 
       <label
         role={"presentation"}
-        className="absolute left-2 top-1/2 -translate-y-1/2 text-disabled flex-center"
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle flex-center"
         htmlFor="search-input"
         title="Search"
       >
-        {isLoading ? <LoadingIcon className="animate-spin" /> : <SearchIcon />}
+        {isLoading ? (
+          <LoadingIcon className="animate-spin" />
+        ) : (
+          <SearchIcon aria-hidden="true" />
+        )}
       </label>
 
       <Button.Secondary

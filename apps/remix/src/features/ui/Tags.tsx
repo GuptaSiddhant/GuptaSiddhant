@@ -41,20 +41,11 @@ function TagList({
   );
 }
 
-const tagCommonStyle = clsx("text-base");
+const tagCommonStyle = clsx("font-mono text-xs font-medium");
 
+/** Neutral informational tag (spec 4.7): mono 12px, muted on sunken. */
 function Tag({ className, ...props }: BaseProps) {
-  return (
-    <div
-      {...props}
-      className={clsx(
-        tagCommonStyle,
-        "rounded-sm",
-        "border-2 border-divider py-0 px-1",
-        className,
-      )}
-    />
-  );
+  return <span {...props} className={clsx("tag", className)} />;
 }
 
 function TagButton({
@@ -66,8 +57,8 @@ function TagButton({
       {...props}
       className={clsx(
         tagCommonStyle,
-        "rounded-sm px-2 py-1",
-        "bg-quaternary active:bg-tertiary hocus:bg-disabled",
+        "min-h-7 rounded-sm border border-line-strong px-2 py-1",
+        "bg-sunken text-text-muted hover:underline hocus:text-text",
         className,
       )}
     />
@@ -95,13 +86,12 @@ function TagCheckbox({
         htmlFor={htmlId}
         className={clsx(
           tagCommonStyle,
-          "cursor-pointer rounded-xs px-2 py-1",
-          "peer-checked:bg-quaternary bg-secondary",
-          "hocus:bg-tertiary peer-checked:hocus:bg-disabled",
-          "peer-hocus:ring-4",
+          "min-h-7 cursor-pointer rounded-sm border border-line-strong px-2 py-1",
+          "bg-sunken text-text-muted",
+          "peer-checked:border-accent peer-checked:bg-accent-subtle peer-checked:text-accent",
+          "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
           "flex items-center justify-between gap-2",
-          "after:text-sm after:text-negative after:content-none peer-checked:after:content-['×']",
-          "peer-disabled:cursor-not-allowed peer-disabled:bg-secondary peer-disabled:text-disabled",
+          "peer-disabled:cursor-not-allowed peer-disabled:text-text-subtle",
           className,
         )}
       >

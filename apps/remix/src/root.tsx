@@ -19,7 +19,10 @@ import { RootContext } from "@gs/root/RootContext";
 import ErrorBoundary from "@gs/root/RootErrorBoundary";
 import links from "@gs/root/links";
 import meta from "@gs/root/meta";
-import { getNavigationRemoteConfig } from "@gs/root/service.server";
+import {
+  getNavigationRemoteConfig,
+  getShowWritingInNav,
+} from "@gs/root/service.server";
 import { useLogPageViewEvent } from "@gs/service/analytics";
 import { getAuthUser } from "@gs/service/auth.server";
 import { getPwaFromRequest } from "@gs/service/pwa.server";
@@ -30,14 +33,21 @@ import { sanitizeLocale } from "@gs/utils/locale";
 export async function loader({ request }: LoaderFunctionArgs) {
   const locale = sanitizeLocale(request.headers.get("Accept-Language"));
 
-  const [about, navigationRemoteConfig, authUser, themeName, isPwa] =
-    await Promise.all([
-      getAboutInfo(),
-      getNavigationRemoteConfig(),
-      getAuthUser(request),
-      getThemeFromRequest(request),
-      getPwaFromRequest(request),
-    ]);
+  const [
+    about,
+    navigationRemoteConfig,
+    authUser,
+    themeName,
+    isPwa,
+    showWritingInNav,
+  ] = await Promise.all([
+    getAboutInfo(),
+    getNavigationRemoteConfig(),
+    getAuthUser(request),
+    getThemeFromRequest(request),
+    getPwaFromRequest(request),
+    getShowWritingInNav(),
+  ]);
 
   return data<RootLoaderData>({
     about,
@@ -46,6 +56,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     themeName,
     locale,
     isPwa,
+    showWritingInNav,
   });
 }
 

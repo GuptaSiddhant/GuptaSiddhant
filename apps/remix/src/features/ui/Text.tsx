@@ -1,11 +1,10 @@
-import { Link } from "react-router";
 import clsx from "clsx";
 import { Children, type ComponentPropsWithoutRef } from "react";
 
 import type { BaseProps } from "@gs/types";
-import { generateHeadingId } from "@gs/utils/mdx";
+import { generateHeadingId, getTextContent } from "@gs/utils/mdx";
 
-const commonHeadingClassName = clsx("font-bold leading-tight !m-0");
+const commonHeadingClassName = clsx("!m-0");
 
 export interface HeadingProps extends BaseProps {
   link?: boolean;
@@ -14,7 +13,7 @@ export interface HeadingProps extends BaseProps {
 
 export function H1(props: HeadingProps) {
   return (
-    <HeadingWrapper {...props} headingClassName={clsx("text-6xl")} as="h1" />
+    <HeadingWrapper {...props} headingClassName={clsx("text-h1")} as="h1" />
   );
 }
 
@@ -22,7 +21,7 @@ export function H2({ ...props }: HeadingProps) {
   return (
     <HeadingWrapper
       {...props}
-      headingClassName={clsx("text-5xl pt-16 pb-12")}
+      headingClassName={clsx("text-h2 pt-12 pb-6")}
       as="h2"
     />
   );
@@ -32,7 +31,7 @@ export function H3(props: HeadingProps) {
   return (
     <HeadingWrapper
       {...props}
-      headingClassName={clsx("text-4xl pt-12 pb-8")}
+      headingClassName={clsx("text-h3 pt-8 pb-4 font-semibold font-sans")}
       as="h3"
     />
   );
@@ -42,7 +41,9 @@ export function H4(props: HeadingProps) {
   return (
     <HeadingWrapper
       {...props}
-      headingClassName={clsx("text-3xl pt-8 pb-4")}
+      headingClassName={clsx(
+        "text-lg leading-snug pt-6 pb-2 font-semibold font-sans",
+      )}
       as="h4"
     />
   );
@@ -52,7 +53,9 @@ export function H5(props: HeadingProps) {
   return (
     <HeadingWrapper
       {...props}
-      headingClassName={clsx("text-2xl py-2")}
+      headingClassName={clsx(
+        "text-base leading-snug py-2 font-semibold font-sans",
+      )}
       as="h5"
     />
   );
@@ -62,29 +65,24 @@ export function H6(props: HeadingProps) {
   return (
     <HeadingWrapper
       {...props}
-      headingClassName={clsx("text-xl py-1")}
+      headingClassName={clsx(
+        "text-base leading-snug py-1 font-semibold font-sans",
+      )}
       as="h6"
     />
   );
 }
 
+/** Mono eyebrow label above a heading (spec 3.3, `label`). */
 export function Caption({ className, ...props }: BaseProps): JSX.Element {
-  return (
-    <strong
-      {...props}
-      className={clsx(
-        "text-2xl font-black uppercase tracking-widest text-secondary",
-        className,
-      )}
-    />
-  );
+  return <span {...props} className={clsx("label", className)} />;
 }
 
 export function SubHeading(props: HeadingProps) {
   return (
     <p
       {...props}
-      className={clsx("text-2xl text-tertiary", commonHeadingClassName)}
+      className={clsx("text-lede text-text-muted", commonHeadingClassName)}
     />
   );
 }
@@ -139,9 +137,14 @@ function HeadingWrapper({
     >
       {children}
       {link ? (
-        <Link to={`#${uid}`} className="invisible">
-          {""}
-        </Link>
+        // The heading text is not a link; a "#" appears on hover and focus.
+        <a
+          href={`#${uid}`}
+          className="heading-anchor"
+          aria-label={`Link to section: ${getTextContent(children) || uid}`}
+        >
+          #
+        </a>
       ) : null}
     </Component>
   );

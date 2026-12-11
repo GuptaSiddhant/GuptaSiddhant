@@ -1,8 +1,12 @@
-import FloatingTableOfContent from "./FloatingToc";
-import InlineTableOfContent from "./InlineToc";
-import { arrangeTocByLevels, useCurrentActiveId } from "./helpers";
+import Disclosure from "../Disclosure";
+import TocList from "./InlineToc";
+import { useCurrentActiveId } from "./helpers";
 import { TocItem } from "./types";
 
+/**
+ * "On this page". From 1024px a sticky list in the margin column; below, a
+ * closed native disclosure placed before the first section (spec 4.16).
+ */
 export default function TableOfContent({ toc = [] }: { toc: TocItem[] }) {
   const activeId = useCurrentActiveId(toc);
 
@@ -10,25 +14,19 @@ export default function TableOfContent({ toc = [] }: { toc: TocItem[] }) {
     return null;
   }
 
-  const arrangedToc = toc.reduce(arrangeTocByLevels, []);
-  const tocHighestLevel = arrangedToc[0]?.level || 1;
-
   return (
-    <>
-      <InlineTableOfContent
-        toc={arrangedToc}
-        highestLevel={tocHighestLevel}
-        activeId={activeId}
-        className="hidden px-8 lg:block"
-      />
+    <div className="toc">
+      <Disclosure summary="On this page" className="lg:hidden">
+        <nav aria-label="On this page">
+          <TocList toc={toc} activeId={activeId} />
+        </nav>
+      </Disclosure>
 
-      <FloatingTableOfContent
-        toc={toc}
-        highestLevel={tocHighestLevel}
-        className="lg:hidden"
-        activeId={activeId}
-      />
-    </>
+      <nav aria-label="On this page" className="desktop">
+        <span className="label">On this page</span>
+        <TocList toc={toc} activeId={activeId} />
+      </nav>
+    </div>
   );
 }
 

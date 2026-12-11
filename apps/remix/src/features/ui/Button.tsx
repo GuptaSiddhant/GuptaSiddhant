@@ -5,14 +5,19 @@ import {
   forwardRef,
 } from "react";
 import {
-  Copy as CopyIcon,
   Minimize as FullscreenExitIcon,
   Maximize as FullscreenEnterIcon,
 } from "lucide-react";
-
-import useCopy from "@gs/hooks/useCopy";
+import {
+  Button as AriaButton,
+  type ButtonProps as AriaButtonProps,
+  Link as AriaLink,
+  type LinkProps as AriaLinkProps,
+} from "react-aria-components";
 
 import type useFullscreen from "../hooks/useFullscreen";
+
+export { CopyButton } from "./CopyButton";
 
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
   buttonRef?: ForwardedRef<HTMLButtonElement> | null;
@@ -49,66 +54,76 @@ export const ButtonWithRef = forwardRef<
 
 export function PrimaryButton(props: ButtonProps): JSX.Element | null {
   return (
-    <Button
-      {...props}
-      className={clsx(
-        props.className,
-        "flex h-10 items-center px-4 disabled:cursor-not-allowed disabled:opacity-50 ",
-        "bg-accent-solid text-on-accent hocus:enabled:opacity-90",
-      )}
-    />
+    <Button {...props} className={clsx("btn btn-primary", props.className)} />
   );
 }
 
 export function SecondaryButton(props: ButtonProps): JSX.Element | null {
   return (
-    <Button
-      {...props}
-      className={clsx(
-        props.className,
-        "flex h-10 items-center px-4 disabled:cursor-not-allowed disabled:opacity-50 ",
-        "disabled:bg-disabled/10 bg-secondary hocus:enabled:bg-tertiary ",
-        "disabled:text-disabled/50 text-secondary hocus:enabled:text-tertiary",
-      )}
-    />
+    <Button {...props} className={clsx("btn btn-secondary", props.className)} />
+  );
+}
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "icon";
+
+const variantClassName: Record<ButtonVariant, string> = {
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  ghost: "btn-ghost",
+  icon: "btn-icon",
+};
+
+/** Class names of a button; also used to dress a link as a button. */
+export function buttonClassName(
+  variant: ButtonVariant = "secondary",
+  className?: string,
+): string {
+  return clsx("btn", variantClassName[variant], className);
+}
+
+export interface ActionButtonProps extends Omit<AriaButtonProps, "className"> {
+  variant?: ButtonVariant;
+  className?: string;
+}
+
+/**
+ * Button (spec 4.8) built on React Aria: 44px target, press and focus handled
+ * for mouse, keyboard and touch. Styled through `data-pressed` and
+ * `data-disabled`.
+ */
+export function ActionButton({
+  variant = "secondary",
+  className,
+  ...props
+}: ActionButtonProps): JSX.Element {
+  return (
+    <AriaButton {...props} className={buttonClassName(variant, className)} />
+  );
+}
+
+export interface ButtonLinkProps extends Omit<AriaLinkProps, "className"> {
+  variant?: ButtonVariant;
+  className?: string;
+}
+
+/** A link that looks like a button (navigation, downloads, mailto). */
+export function ButtonLink({
+  variant = "secondary",
+  className,
+  ...props
+}: ButtonLinkProps): JSX.Element {
+  return (
+    <AriaLink {...props} className={buttonClassName(variant, className)} />
   );
 }
 
 export const fabClassName = clsx(
-  "bg-surface text-text-muted shadow-md border border-line hocus:text-text p-2 text-sm rounded-md z-popover fixed m-1",
+  "btn btn-secondary btn-icon fixed z-popover size-11 border-line-strong bg-surface p-0 shadow-2 text-text-muted hover:text-text",
 );
-export const fabBottomLeftClassName = clsx(
-  fabClassName,
-  "bottom-4 left-4 rounded-bl-xl",
-);
+export const fabBottomLeftClassName = clsx(fabClassName, "bottom-4 left-4");
 
 export function FAB(props: ButtonProps): JSX.Element | null {
   return <Button {...props} className={clsx(props.className, fabClassName)} />;
-}
-
-export function CopyButton({
-  children,
-  className,
-}: {
-  children: string;
-  className?: string;
-}): JSX.Element | null {
-  const [copied, copy, isAvailable] = useCopy(children);
-
-  if (!children) {
-    return null;
-  }
-
-  return isAvailable ? (
-    <Button
-      title={copied ? "Copied to clipboard" : "Click to copy"}
-      aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
-      onClick={copy}
-      className={clsx(className, "select-none")}
-    >
-      {copied ? "✅" : <CopyIcon size="1em" aria-hidden="true" />}
-    </Button>
-  ) : null;
 }
 
 export function FullscreenButton({

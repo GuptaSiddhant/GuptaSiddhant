@@ -7,12 +7,15 @@ export interface ReaderProps {
   children?: React.ReactNode;
   className?: string;
 
+  /** Table of contents. A closed disclosure below 1024px, sticky margin above. */
   leftColumn?: React.ReactNode;
   rightColumn?: React.ReactNode;
 }
 
-const asideClassName = clsx("top-20 max-h-screen-main overflow-auto md:sticky");
-
+/**
+ * Reading layout: a margin column (table of contents) beside the prose from
+ * 1024px, a single column below. The prose measure is capped at 68ch.
+ */
 export default function Reader({
   children,
   id,
@@ -28,22 +31,21 @@ export default function Reader({
     <section
       id={id}
       className={clsx(
-        "relative mx-auto w-full max-w-full md:max-w-[1500px]",
-        "grid grid-cols-1 gap-0 xl:grid-cols-[15rem_1fr_15rem]",
-        !!(leftColumn || rightColumn) && "md:grid-cols-[max-content_1fr]",
+        "relative grid w-full grid-cols-1 gap-6 py-6",
+        leftColumn ? "lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-12" : null,
       )}
     >
-      <aside className={clsx("z-10 text-sm")}>
-        <div className={asideClassName}>{leftColumn}</div>
-      </aside>
+      {leftColumn ? (
+        <div className="min-w-0 text-sm lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-auto">
+          {leftColumn}
+        </div>
+      ) : null}
 
-      <div className={clsx(className, "w-full px-4 sm:mx-auto")}>
-        {children}
-      </div>
+      <div className={clsx(className, "min-w-0")}>{children}</div>
 
-      <aside className={clsx("z-10 text-sm md:col-span-2 xl:col-span-1")}>
-        <div className={asideClassName}>{rightColumn}</div>
-      </aside>
+      {rightColumn ? (
+        <div className="min-w-0 text-sm">{rightColumn}</div>
+      ) : null}
     </section>
   );
 }

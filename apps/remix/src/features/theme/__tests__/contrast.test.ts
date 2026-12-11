@@ -18,11 +18,26 @@ describe("design tokens", () => {
   const tokens = readTokens();
 
   it("resolves light-dark() and var() chains per scheme", () => {
-    expect(resolveColor(tokens, "--color-canvas", "light")).toBe("#fafafa");
-    expect(resolveColor(tokens, "--color-canvas", "dark")).toBe("#09090b");
+    expect(resolveColor(tokens, "--color-canvas", "light")).toBe("#f7f7f3");
+    expect(resolveColor(tokens, "--color-canvas", "dark")).toBe("#0f1115");
   });
 
   const results = checkContrast(tokens);
+
+  it("matches the spec values for the key tokens", () => {
+    const expected: [string, string, string][] = [
+      ["--color-accent", "#1d3fcc", "#9aabff"],
+      ["--color-text", "#15171c", "#ecedef"],
+      ["--color-text-muted", "#474a52", "#b6bac3"],
+      ["--color-text-subtle", "#5f626b", "#989ea9"],
+      ["--color-line-strong", "#85857c", "#6e7481"],
+      ["--color-band", "#15171c", "#171a20"],
+    ];
+    for (const [name, light, dark] of expected) {
+      expect(resolveColor(tokens, name, "light")).toBe(light);
+      expect(resolveColor(tokens, name, "dark")).toBe(dark);
+    }
+  });
 
   it("checks both themes", () => {
     expect(new Set(results.map((r) => r.scheme))).toEqual(

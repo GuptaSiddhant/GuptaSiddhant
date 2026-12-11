@@ -24,8 +24,8 @@ export function ErrorPage({
     <ErrorSection
       {...props}
       className={clsx(
-        "mx-auto mt-[10vh] rounded-xl px-16",
-        "bg-primary text-lg",
+        "mx-auto mt-[10vh] rounded-lg px-16",
+        "bg-surface text-lg",
       )}
     >
       <div className="absolute -top-4">
@@ -57,10 +57,10 @@ export function ErrorSection({
 
         <button
           type="button"
-          className="w-max"
+          className="btn btn-secondary w-max"
           onClick={() => typeof window !== "undefined" && window.history.go(-1)}
         >
-          {"< Go back."}
+          Go back
         </button>
 
         {__IS_DEV__ && data ? (

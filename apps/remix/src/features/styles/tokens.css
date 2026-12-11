@@ -1,133 +1,213 @@
 /**
- * Design tokens.
+ * Design tokens: "the drawing sheet" (docs/design/spec.md, section 3).
  *
  * Every themed colour is `light-dark(<light>, <dark>)`. The scheme follows
  * `prefers-color-scheme` by default; `<html data-theme="light|dark">` (set from
- * the theme cookie) overrides it. Contrast of the key pairs is verified by
+ * the theme cookie) overrides it. Any subtree can force the dark set with
+ * `class="tokens-dark"` (the CTA band does); components inside need no
+ * variants. Contrast of every pair in the spec is verified by
  * `scripts/check-contrast.ts` and `src/features/theme/__tests__/contrast.test.ts`.
+ *
+ * The one accent is blueprint cobalt: links, the primary action, section
+ * numbers, the focus ring and the single emphasised phrase in a headline.
  */
 
 @theme static {
-  /* Neutral scale (zinc) */
-  --neutral-50: #fafafa;
-  --neutral-100: #f4f4f5;
-  --neutral-200: #e4e4e7;
-  --neutral-300: #d4d4d8;
-  --neutral-400: #a1a1aa;
-  --neutral-500: #71717a;
-  --neutral-600: #52525b;
-  --neutral-700: #3f3f46;
-  --neutral-800: #27272a;
-  --neutral-900: #18181b;
-  --neutral-950: #09090b;
+  /* Neutral scale: cool-leaning stone, light surfaces carry a trace of warmth */
+  --neutral-0: #ffffff;
+  --neutral-50: #f7f7f3;
+  --neutral-100: #edede7;
+  --neutral-200: #d8d8d0;
+  --neutral-300: #b6bac3;
+  --neutral-400: #989ea9;
+  --neutral-450: #85857c;
+  --neutral-500: #6e7481;
+  --neutral-600: #5f626b;
+  --neutral-700: #474a52;
+  --neutral-800: #2b2f38;
+  --neutral-850: #1d2129;
+  --neutral-900: #171a20;
+  --neutral-950: #0f1115;
+  --neutral-1000: #090b0e;
 
-  /* Accent scale (indigo) */
-  --accent-200: #c7d2fe;
-  --accent-300: #a5b4fc;
-  --accent-400: #818cf8;
-  --accent-600: #4f46e5;
-  --accent-700: #4338ca;
-  --accent-800: #3730a3;
+  /* Accent scale: cobalt */
+  --accent-100: #e3e8fb;
+  --accent-300: #bcc7ff;
+  --accent-400: #9aabff;
+  --accent-600: #1d3fcc;
+  --accent-700: #162f9c;
+  --accent-900: #1c2445;
 
-  /* Semantic colours */
+  /* Semantic colours: light, dark. Names are Tailwind utilities (bg-canvas,
+     text-text-muted, border-line, ...). */
   --color-canvas: light-dark(var(--neutral-50), var(--neutral-950));
-  --color-surface: light-dark(#ffffff, var(--neutral-900));
-  --color-surface-2: light-dark(var(--neutral-100), var(--neutral-800));
-  --color-surface-3: light-dark(var(--neutral-200), var(--neutral-700));
-  --color-inverse: light-dark(var(--neutral-900), var(--neutral-50));
+  --color-surface: light-dark(var(--neutral-0), var(--neutral-900));
+  --color-sunken: light-dark(var(--neutral-100), var(--neutral-850));
+  /* Legacy names kept so existing components inherit the new palette. */
+  --color-surface-2: var(--color-sunken);
+  --color-surface-3: var(--color-line);
+  --color-inverse: var(--color-text);
 
-  --color-text: light-dark(var(--neutral-900), var(--neutral-50));
+  --color-line: light-dark(var(--neutral-200), var(--neutral-800));
+  --color-line-strong: light-dark(var(--neutral-450), var(--neutral-500));
+
+  --color-text: light-dark(#15171c, #ecedef);
   --color-text-muted: light-dark(var(--neutral-700), var(--neutral-300));
   --color-text-subtle: light-dark(var(--neutral-600), var(--neutral-400));
 
-  --color-line: light-dark(var(--neutral-200), var(--neutral-800));
-  --color-line-strong: light-dark(var(--neutral-500), var(--neutral-500));
+  --color-accent: light-dark(var(--accent-600), var(--accent-400));
+  --color-accent-hover: light-dark(var(--accent-700), var(--accent-300));
+  --color-on-accent: light-dark(var(--neutral-0), var(--neutral-950));
+  --color-accent-subtle: light-dark(var(--accent-100), var(--accent-900));
+  --color-accent-strong: var(--color-accent-hover);
+  --color-accent-solid: var(--color-accent);
+  --color-focus: var(--color-accent);
 
-  --color-accent: light-dark(var(--accent-700), var(--accent-300));
-  --color-accent-strong: light-dark(var(--accent-800), var(--accent-200));
-  --color-accent-solid: light-dark(var(--accent-700), var(--accent-400));
-  --color-on-accent: light-dark(#ffffff, var(--neutral-950));
-  --color-focus: light-dark(var(--accent-600), var(--accent-400));
+  --color-success: light-dark(#1a6b3a, #6fd39a);
+  --color-warning: light-dark(#8a4f00, #f0b45a);
+  --color-danger: light-dark(#b3261e, #ff8a80);
+  --color-danger-solid: var(--color-danger);
+  --color-on-danger: light-dark(var(--neutral-0), var(--neutral-950));
+  --color-success-solid: var(--color-success);
+  --color-on-success: light-dark(var(--neutral-0), var(--neutral-950));
 
-  --color-danger: light-dark(#b91c1c, #f87171);
-  --color-danger-solid: light-dark(#b91c1c, #f87171);
-  --color-on-danger: light-dark(#ffffff, var(--neutral-950));
-  --color-success: light-dark(#15803d, #4ade80);
-  --color-success-solid: light-dark(#15803d, #4ade80);
-  --color-on-success: light-dark(#ffffff, var(--neutral-950));
+  /* Code and the terminal chip are dark in both themes. */
+  --color-code-bg: light-dark(#12141a, var(--neutral-1000));
+  --color-code-text: #e8e9ec;
+  --color-code-comment: #9ba1ad;
+  --color-code-keyword: #a9b7ff;
+  --color-code-string: #8fd6a8;
+  --color-code-focus: #9aabff;
 
-  /* Tag / badge palettes: tinted surface + readable foreground */
-  --color-tag-blue-bg: light-dark(#e0f2fe, #082f49);
-  --color-tag-blue-fg: light-dark(#075985, #bae6fd);
-  --color-tag-purple-bg: light-dark(#f3e8ff, #3b0764);
-  --color-tag-purple-fg: light-dark(#6b21a8, #e9d5ff);
-  --color-tag-green-bg: light-dark(#dcfce7, #052e16);
-  --color-tag-green-fg: light-dark(#166534, #bbf7d0);
-  --color-tag-orange-bg: light-dark(#ffedd5, #431407);
-  --color-tag-orange-fg: light-dark(#9a3412, #fed7aa);
-  --color-tag-red-bg: light-dark(#fee2e2, #450a0a);
-  --color-tag-red-fg: light-dark(#991b1b, #fecaca);
+  /* CTA band background (the band's contents use the dark set). */
+  --color-band: light-dark(#15171c, var(--neutral-900));
 
-  /* Typography */
+  /* Type tags are neutral, never coloured by category (spec 3.1). */
+  --color-tag-blue-bg: var(--color-sunken);
+  --color-tag-blue-fg: var(--color-text-muted);
+  --color-tag-purple-bg: var(--color-sunken);
+  --color-tag-purple-fg: var(--color-text-muted);
+  --color-tag-green-bg: var(--color-sunken);
+  --color-tag-green-fg: var(--color-text-muted);
+  --color-tag-orange-bg: var(--color-sunken);
+  --color-tag-orange-fg: var(--color-text-muted);
+  --color-tag-red-bg: var(--color-sunken);
+  --color-tag-red-fg: var(--color-text-muted);
+
+  /* Typography: Geist for function, Geist Mono for metadata, Source Serif 4
+     for the few large lines. The fallbacks are metric-matched (fonts.css). */
   --font-sans:
-    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-sans);
+    "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif:
+    "Source Serif 4", "Source Serif 4 Fallback", "Iowan Old Style", Charter,
+    Georgia, serif;
+  --font-display: var(--font-serif);
   --font-mono:
-    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo,
+    Consolas, monospace;
   --font-monospace: var(--font-mono);
 
-  /* Modular type scale, ratio 1.25 (major third) from 1rem */
-  --text-xs: 0.8rem;
-  --text-xs--line-height: 1.25;
+  /* Type scale (spec 3.3). Fluid sizes clamp between 390px and 1440px. */
+  --text-display: clamp(2.5rem, 1.55rem + 4.2vw, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.022em;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.6vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.625rem, 1.4rem + 1.1vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.015em;
+  --text-card-title: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-card-title--line-height: 1.15;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-quote: clamp(1.375rem, 1.2rem + 1vw, 1.875rem);
+  --text-quote--line-height: 1.35;
+  --text-quote--letter-spacing: -0.01em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+  --text-lede: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --text-lede--line-height: 1.5;
+  --text-prose: 1.0625rem;
+  --text-prose--line-height: 1.7;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.65;
+
+  /* Default scale, remapped so legacy utilities stay within the spec: nothing
+     below 12px, large sizes follow the fluid tokens. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.45;
+  --text-sm--line-height: 1.5;
   --text-base: 1rem;
   --text-base--line-height: 1.6;
-  --text-lg: 1.25rem;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.5;
-  --text-xl: 1.5625rem;
-  --text-xl--line-height: 1.35;
-  --text-2xl: 1.953rem;
-  --text-2xl--line-height: 1.25;
-  --text-3xl: 2.441rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: var(--text-card-title);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: var(--text-h2);
   --text-3xl--line-height: 1.15;
-  --text-4xl: 3.052rem;
-  --text-4xl--line-height: 1.1;
-  --text-5xl: 3.815rem;
-  --text-5xl--line-height: 1.05;
+  --text-4xl: var(--text-h1);
+  --text-4xl--line-height: 1.08;
+  --text-5xl: var(--text-display);
+  --text-5xl--line-height: 1.04;
+  --text-6xl: var(--text-display);
+  --text-6xl--line-height: 1.04;
 
-  /* Spacing base (Tailwind multiplies this: p-4 = 1rem) */
+  /* Spacing: Tailwind's 4px scale (s-1..s-10 = 1, 2, 3, 4, 6, 8, 12, 16, 24, 32) */
   --spacing: 0.25rem;
 
-  /* Radius */
-  --radius-xs: 0.125rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  /* Radii: sm tags and inline code, md buttons/cards/code, lg filter and
+     dialogs. Nothing rounder, no pill buttons. */
+  --radius-xs: 2px;
+  --radius-full: 999px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
 
-  /* Elevation */
-  --shadow-color: light-dark(rgb(24 24 27 / 0.12), rgb(0 0 0 / 0.6));
-  --shadow-xs: 0 1px 2px 0 var(--shadow-color);
-  --shadow-sm: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
-  --shadow-md: 0 4px 10px -2px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
-  --shadow-lg: 0 12px 24px -6px var(--shadow-color), 0 4px 8px -4px var(--shadow-color);
-  --drop-shadow-icon: 0 2px 4px rgb(0 0 0 / 0.5);
+  /* Elevation: borders first; shadows only on the title block (1) and
+     hover/dialog (2). Dark theme swaps the soft shadow for a 1px highlight. */
+  --shadow-a: light-dark(rgb(21 23 28 / 0.06), transparent);
+  --shadow-b: light-dark(rgb(21 23 28 / 0.04), transparent);
+  --shadow-ring: light-dark(transparent, rgb(255 255 255 / 0.04));
+  --shadow-deep-a: light-dark(rgb(21 23 28 / 0.16), rgb(0 0 0 / 0.6));
+  --shadow-deep-b: light-dark(rgb(21 23 28 / 0.06), transparent);
+  --shadow-1: 0 1px 2px var(--shadow-a), 0 1px 1px var(--shadow-b),
+    0 0 0 1px var(--shadow-ring);
+  --shadow-2: 0 8px 24px -8px var(--shadow-deep-a),
+    0 2px 6px var(--shadow-deep-b);
+  --shadow-xs: var(--shadow-1);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-2);
 
   /* Layout */
   --container-xxs: 15rem;
   --breakpoint-xs: 25rem;
+  --breakpoint-sm: 30rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
   --breakpoint-2xl: 106.25rem;
   --breakpoint-3xl: 137.5rem;
 
-  /* Motion */
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-appear: appear 0.2s ease-in;
-  --animate-appear-btt: appear-btt 0.2s linear;
-  --animate-appear-rtl: appear-rtl 0.2s ease-out;
-  --animate-disappear-ltr: disappear-ltr 0.2s ease-in;
+  /* Motion: only opacity, transform, colour, border and shadow animate. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-soft: var(--ease-standard);
+  --animate-appear: appear 0.2s var(--ease-standard);
+  --animate-appear-btt: appear-btt 0.2s var(--ease-standard);
+  --animate-appear-rtl: appear-rtl 0.2s var(--ease-standard);
+  --animate-disappear-ltr: disappear-ltr 0.2s var(--ease-standard);
+  --animate-enter: enter 0.28s var(--ease-standard);
+  --animate-exit: exit 0.16s var(--ease-standard);
 
   @keyframes appear {
     0% {
@@ -136,19 +216,31 @@
   }
   @keyframes appear-btt {
     0% {
-      transform: translateY(50%);
+      transform: translateY(8px);
       opacity: 0.5;
     }
   }
   @keyframes appear-rtl {
     0% {
-      transform: translateX(10%);
+      transform: translateX(8px);
       opacity: 0.5;
     }
   }
   @keyframes disappear-ltr {
     100% {
-      transform: translateX(100%);
+      transform: translateX(8px);
+      opacity: 0;
+    }
+  }
+  @keyframes enter {
+    0% {
+      transform: translateY(4px);
+      opacity: 0;
+    }
+  }
+  @keyframes exit {
+    100% {
+      transform: translateY(4px);
       opacity: 0;
     }
   }
@@ -156,14 +248,43 @@
 
 /* Non-utility tokens */
 :root {
-  --content-width: 72rem;
+  --content-width: 75rem;
   --content-width-narrow: 46rem;
-  --gutter: clamp(1rem, 4vw, 2rem);
+  --measure: 68ch;
+  --gutter: 1.25rem;
   --header-height: 4rem;
-  --focus-ring-width: 3px;
-  --focus-ring-offset: 2px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* Spacing steps from the spec (s-1..s-10) for component CSS. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 280ms;
 
   color-scheme: light dark;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 3rem;
+  }
 }
 
 :root[data-theme="light"] {
@@ -171,5 +292,10 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Force the dark token set on a subtree, whatever the page theme. */
+.tokens-dark {
   color-scheme: dark;
 }

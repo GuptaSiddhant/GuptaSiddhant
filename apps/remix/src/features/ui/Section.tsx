@@ -13,8 +13,8 @@ export default function Section({
       {...props}
       className={clsx(
         "relative",
-        "w-full scroll-mt-header-height py-[5vh] md:py-[10vh]",
-        "flex flex-col gap-12",
+        "w-full scroll-mt-header-height py-12 lg:py-20",
+        "flex flex-col gap-10",
         className,
       )}
       ref={elementRef}
@@ -26,14 +26,11 @@ export default function Section({
 
 Section.Prose = SectionProse;
 
-export const proseWidth = clsx(
-  "min-w-full md:min-w-[65ch] max-w-[65ch] mx-auto px-4",
-);
+/** Reading measure (68ch), left-aligned on the page grid. */
+export const proseWidth = clsx("w-full max-w-(--measure)");
 
 function SectionProse({ className, ...props }: BaseProps): JSX.Element {
   return <Section {...props} className={clsx(proseWidth, className)} />;
 }
 
-export const proseReaderClassName = clsx(
-  "prose prose-blockquote:-ml-4 small-only:max-w-full!",
-);
+export const proseReaderClassName = clsx("prose max-w-full!");

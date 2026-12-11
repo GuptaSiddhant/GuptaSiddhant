@@ -18,7 +18,7 @@ export default function Hero({
       {...props}
       className={clsx(
         className,
-        "mt-[10vh] text-tertiary",
+        "pt-4 pb-8 text-text-muted lg:pt-12",
         prose && proseWidth,
       )}
     />

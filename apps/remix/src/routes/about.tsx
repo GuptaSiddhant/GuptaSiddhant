@@ -15,7 +15,7 @@ import { getAuthUser } from "@gs/service/auth.server";
 import { type SummaryItem, filterSortSummaryItems } from "@gs/summary";
 import SummaryTimeline from "@gs/summary/SummaryTimeline";
 import Hero from "@gs/ui/Hero";
-import { ExternalLink } from "@gs/ui/Link";
+import { ButtonLink } from "@gs/ui/Button";
 import { Paragraph } from "@gs/ui/Text";
 import {
   type MetaArgs,
@@ -87,24 +87,31 @@ function AboutHero({ bio = [] }: { bio?: string[] }): JSX.Element | null {
       />
       <Hero.Description>
         {bio.map((text, index) => (
-          <Paragraph className="text-tertiary" key={index.toString()}>
+          <Paragraph
+            className="text-lede text-text-muted"
+            key={index.toString()}
+          >
             {text}
           </Paragraph>
         ))}
 
-        <Paragraph className="flex gap-2 border-t border-divider pt-4 text-tertiary">
-          <ExternalLink href="/resume.pdf" className="w-max gap-2 flex-center">
-            <ResumeIcon />
-            Download Resume
-          </ExternalLink>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
+          <ButtonLink
+            variant="secondary"
+            href="/resume.pdf"
+            download="Siddhant-Gupta-Resume.pdf"
+          >
+            <ResumeIcon className="icon" aria-hidden="true" />
+            Download PDF
+          </ButtonLink>
           <span>
-            (or try the customisable{" "}
-            <Link to="/resume" className="text-link">
+            or try the customisable{" "}
+            <Link to="/resume" className="link">
               Resume builder
             </Link>
-            ).
+            .
           </span>
-        </Paragraph>
+        </div>
       </Hero.Description>
     </Hero>
   );

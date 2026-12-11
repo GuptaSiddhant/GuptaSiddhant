@@ -63,9 +63,9 @@ export default function Dialog({
       onClick={handleDialogClick}
       className={clsx(
         className,
-        "animate-appear-btt shadow-xl backdrop:bg-black/10",
-        "-w-screen-m8 rounded-lg border border-divider lg:w-2/3 2xl:w-1/2",
-        "bg-float text-default backdrop-blur-md",
+        "animate-enter shadow-2 backdrop:bg-[rgb(15_17_21/0.5)]",
+        "w-[calc(100vw-1.5rem)] max-w-[40rem] rounded-lg border border-line-strong lg:mt-[12vh] lg:mb-auto",
+        "bg-surface text-text",
         isOpen ? "block" : "hidden",
       )}
       onKeyDown={handleKeyDown}
