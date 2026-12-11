@@ -37,9 +37,11 @@ export function Toaster({
 
       <div
         id="toaster"
+        role="region"
+        aria-label="Notifications"
         className={clsx(
-          "fixed bottom-2 right-2 z-toast flex w-max flex-col gap-2",
-          "w-[calc(100vw-4rem)] xs:w-80",
+          "fixed bottom-4 right-4 z-toast flex w-max flex-col gap-2",
+          "w-[calc(100vw-2rem)] sm:w-80",
         )}
       >
         {toasts.map((toast) => (
@@ -50,11 +52,10 @@ export function Toaster({
           <button
             type="button"
             onClick={dismissAllToasts}
-            title="Dismiss all toasts"
-            className="absolute bottom-0 -left-12 aspect-square w-10 animate-appear-btt rounded-sm bg-secondary flex-center hocus:bg-tertiary"
+            className="btn btn-secondary absolute right-0 -top-12 animate-appear-btt bg-surface"
           >
-            <ClearIcon />
-            <span className="sr-only">Dismiss all toasts</span>
+            <ClearIcon className="icon" aria-hidden="true" />
+            Dismiss all
           </button>
         ) : null}
       </div>

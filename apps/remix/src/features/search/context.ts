@@ -7,9 +7,13 @@ export interface SearchContextValue {
   inputValue: string;
   changeInputValue: (value: string) => void;
   toggleSearchOpen: () => void;
-  openSearch: () => void;
+  /** `trigger` is the control that gets focus back when the dialog closes. */
+  openSearch: (trigger?: HTMLElement | null) => void;
   closeSearch: () => void;
   openSearchWithInput: (input: string) => void;
+  /** Result count message for the polite live region. */
+  statusMessage: string;
+  setStatusMessage: (message: string) => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
 }

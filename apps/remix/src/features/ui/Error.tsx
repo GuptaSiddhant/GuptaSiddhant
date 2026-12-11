@@ -55,7 +55,7 @@ export function ErrorSection({
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={search.openSearch}
+              onClick={(event) => search.openSearch(event.currentTarget)}
             >
               <Search className="icon" aria-hidden="true" />
               Search the site

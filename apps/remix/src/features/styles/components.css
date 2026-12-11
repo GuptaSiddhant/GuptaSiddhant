@@ -238,39 +238,63 @@
 .link-arrow .icon { width: .9em; height: .9em; }
 
 /* ───────── Header ───────── */
+/* Below 768px the header is two rows: brand and tools, then the nav links
+   (spec 4.2). No menu button: three or four short links need no disclosure. */
 .site-header { background: var(--color-canvas); border-bottom: 1px solid var(--color-line); }
-.site-header .bar { display: flex; align-items: center; gap: .5rem; min-height: 3.5rem; }
+.site-header .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "nav nav"; align-items: center; column-gap: .5rem; }
+.site-header .brand { grid-area: brand; min-height: 3.5rem; }
 .brand { display: inline-flex; align-items: center; gap: .625rem; min-width: 0; padding-block: .5rem; font-weight: 600; font-size: .9375rem; letter-spacing: -.01em; color: var(--color-text); text-decoration: none; }
 .brand .mark { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--color-text); border-radius: var(--radius-sm); font: 600 .6875rem/1 var(--font-mono); letter-spacing: .02em; }
 .brand .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.header-tools { display: flex; align-items: center; margin-left: auto; }
+.header-tools { grid-area: tools; display: flex; align-items: center; }
 .search-btn { gap: .5rem; font-size: var(--text-sm); }
 .kbd { display: none; font: 500 .6875rem/1 var(--font-mono); padding: .25rem .375rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); color: var(--color-text-muted); }
-.primary-nav { display: none; }
-.primary-nav ul { display: flex; gap: var(--s-6); }
-.primary-nav a { position: relative; display: inline-flex; align-items: center; min-height: 4rem; color: var(--color-text-muted); text-decoration: none; font-weight: 500; font-size: .9375rem; transition: color var(--dur-1) var(--ease-standard); }
+.primary-nav { grid-area: nav; border-top: 1px solid var(--color-line); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+/* The row scrolls sideways if a fifth link ever stops fitting at 320px. The
+   block padding keeps the focus ring (2px + 3px offset) inside the clip. */
+.primary-nav ul { display: flex; gap: var(--s-5); overflow-x: auto; padding-block: .375rem; scrollbar-width: none; }
+.primary-nav li { flex: none; }
+.primary-nav a { position: relative; display: inline-flex; align-items: center; min-height: 2rem; color: var(--color-text-muted); text-decoration: none; font-weight: 500; font-size: .9375rem; transition: color var(--dur-1) var(--ease-standard); }
 .primary-nav a:hover, .primary-nav a[aria-current="page"] { color: var(--color-text); }
-.primary-nav a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--color-accent); }
+.primary-nav a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -.375rem; height: 2px; background: var(--color-accent); }
 @media (min-width: 48rem) {
   .site-header { position: sticky; top: 0; z-index: 20; }
-  .site-header .bar { min-height: 4rem; gap: var(--s-5); }
+  .site-header .bar { display: flex; gap: var(--s-5); min-height: 4rem; }
+  .site-header .brand { min-height: 0; }
   .brand { font-size: 1rem; }
-  .primary-nav { display: block; margin-left: auto; }
-  .header-tools { margin-left: 0; padding-left: var(--s-4); border-left: 1px solid var(--color-line); gap: .25rem; }
-  .menu-btn { display: none; }
+  .primary-nav { margin: 0 0 0 auto; padding: 0; border-top: 0; }
+  .primary-nav ul { gap: var(--s-6); overflow: visible; padding-block: 0; }
+  .primary-nav a { min-height: 4rem; }
+  .primary-nav a[aria-current="page"]::after { bottom: -1px; }
+  .header-tools { padding-left: var(--s-4); border-left: 1px solid var(--color-line); gap: .25rem; }
   .kbd { display: inline-block; }
 }
 
-/* Mobile menu (React Aria popover) */
-.menu-popover { width: min(20rem, calc(100vw - 2 * var(--gutter))); padding: .5rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-2); }
-.menu-popover[data-entering] { animation: enter var(--dur-3) var(--ease-standard); }
-.menu-popover[data-exiting] { animation: exit .16s var(--ease-standard); }
-.menu-popover :focus-visible { outline-offset: -2px; }
-.menu-popover ul { display: grid; }
-.menu-popover a { position: relative; display: flex; align-items: center; min-height: 2.75rem; padding-inline: .875rem; border-radius: var(--radius-md); color: var(--color-text-muted); text-decoration: none; font-weight: 500; }
-.menu-popover a:hover { background: var(--color-sunken); color: var(--color-text); }
-.menu-popover a[aria-current="page"] { color: var(--color-text); }
-.menu-popover a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: .5rem; bottom: .5rem; width: 2px; background: var(--color-accent); }
+/* ───────── Modal and search dialog (spec 4.15) ───────── */
+dialog.modal { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: var(--color-surface); color: var(--color-text); }
+dialog.modal[open] { display: flex; flex-direction: column; animation: enter var(--dur-3) var(--ease-standard); }
+dialog.modal::backdrop { background: rgb(15 17 21 / .5); }
+.search-bar { position: relative; display: flex; align-items: center; gap: .5rem; flex: none; padding: .75rem; border-bottom: 1px solid var(--color-line); }
+.search-icon { position: absolute; inset-inline-start: 1.5rem; top: 50%; display: grid; transform: translateY(-50%); color: var(--color-text-subtle); pointer-events: none; }
+.search-icon .icon { width: 1.25rem; height: 1.25rem; }
+.search-input { flex: 1; min-width: 0; height: 3.5rem; padding: 0 1rem 0 2.875rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); background: var(--color-canvas); color: var(--color-text); font-size: 1.125rem; }
+.search-input::placeholder { color: var(--color-text-subtle); opacity: 1; }
+.search-input::-webkit-search-cancel-button { appearance: none; }
+.search-close { flex: none; }
+.search-results { flex: 1; min-height: 0; padding: .5rem; overflow-y: auto; overscroll-behavior: contain; }
+.search-group + .search-group { margin-top: var(--s-3); }
+.search-group .label { padding: .5rem 1rem .25rem; }
+.search-empty { padding: 1.5rem 1rem; color: var(--color-text-muted); }
+.search-result { position: relative; display: flex; flex-direction: column; gap: .125rem; width: 100%; min-height: 2.75rem; padding: .625rem 1rem; border-radius: var(--radius-md); background: transparent; color: var(--color-text); text-align: start; text-decoration: none; cursor: pointer; }
+.search-result .title { font-weight: 600; }
+.search-result .meta { font: 500 .75rem/1.4 var(--font-mono); color: var(--color-text-muted); }
+.search-result:hover, .search-result:focus-visible { background: var(--color-sunken); }
+.search-result:hover::before, .search-result:focus-visible::before { content: ""; position: absolute; inset-block: .5rem; inset-inline-start: 0; width: 2px; background: var(--color-accent); }
+.search-result:focus-visible { outline-offset: -2px; }
+@media (min-width: 48rem) {
+  dialog.search-dialog { inset: 12vh 0 auto; width: min(40rem, calc(100vw - 1.5rem)); height: auto; max-height: 76vh; margin-inline: auto; border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+  .search-results { max-height: 26rem; }
+}
 
 /* ───────── Cards ───────── */
 .cover { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); overflow: hidden; transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard); }

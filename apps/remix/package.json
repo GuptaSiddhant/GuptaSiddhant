@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "react-router build",
-    "e2e:mobile-menus": "node e2e/mobile-menus.mjs",
+    "e2e:a11y": "node e2e/a11y-sweep.mjs",
+    "e2e:mobile-nav": "node e2e/mobile-nav.mjs",
     "contrast": "node scripts/check-contrast.ts",
     "clear": "rm -rf build .react-router .vercel/output || true",
     "dev": "react-router dev",
