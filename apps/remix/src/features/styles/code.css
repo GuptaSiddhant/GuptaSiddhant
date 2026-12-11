@@ -77,6 +77,16 @@
     word-break: break-word;
   }
 
+  /* Prism's `tag` token is not the `.tag` chip. */
+  .codeblock .token.tag {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+  }
+
   /* Four syntax colours; everything else is plain text. */
   .codeblock .token {
     color: var(--color-code-text);

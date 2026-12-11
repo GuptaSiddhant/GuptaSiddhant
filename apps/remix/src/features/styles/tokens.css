@@ -298,4 +298,26 @@
 /* Force the dark token set on a subtree, whatever the page theme. */
 .tokens-dark {
   color-scheme: dark;
+
+  /*
+   * The semantic colours are declared again here. Where `light-dark()` is
+   * compiled to variable toggles (the production build targets browsers
+   * without it), a custom property is resolved where it is declared, so a
+   * subtree only sees the dark values when they are declared on it.
+   */
+  --color-canvas: light-dark(var(--neutral-50), var(--neutral-950));
+  --color-surface: light-dark(var(--neutral-0), var(--neutral-900));
+  --color-sunken: light-dark(var(--neutral-100), var(--neutral-850));
+  --color-line: light-dark(var(--neutral-200), var(--neutral-800));
+  --color-line-strong: light-dark(var(--neutral-450), var(--neutral-500));
+  --color-text: light-dark(#15171c, #ecedef);
+  --color-text-muted: light-dark(var(--neutral-700), var(--neutral-300));
+  --color-text-subtle: light-dark(var(--neutral-600), var(--neutral-400));
+  --color-accent: light-dark(var(--accent-600), var(--accent-400));
+  --color-accent-hover: light-dark(var(--accent-700), var(--accent-300));
+  --color-on-accent: light-dark(var(--neutral-0), var(--neutral-950));
+  --color-accent-subtle: light-dark(var(--accent-100), var(--accent-900));
+  --color-accent-strong: var(--color-accent-hover);
+  --color-accent-solid: var(--color-accent);
+  --color-focus: var(--color-accent);
 }
