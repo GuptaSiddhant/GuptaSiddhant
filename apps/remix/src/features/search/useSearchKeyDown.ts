@@ -12,8 +12,14 @@ export default function useSearchKeyDown() {
   return useStableCallback((event: React.KeyboardEvent<HTMLDialogElement>) => {
     const activeElement = window.document.activeElement as HTMLElement | null;
 
-    if (event.metaKey && (event.key === "k" || event.key === "K")) {
+    // Cmd/Ctrl+K toggles. The global handler ignores keys typed in a field,
+    // and the search field is one, so close from here.
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
       return closeSearch();
+    }
+    if (event.metaKey || event.ctrlKey || event.altKey) {
+      return;
     }
 
     // Do not react to keydown events if an input field is focussed,
@@ -26,9 +32,10 @@ export default function useSearchKeyDown() {
       return;
     }
 
-    // If an alphanumeric key, space or backspace is pressed, focus the search input field.
+    // Typing while a result is focused goes back to the search field. Space is
+    // left alone on buttons and links so it still activates them.
     if (
-      [KeyboardKey.BACKSPACE, KeyboardKey.SPACE, ...alphanumerics]
+      [KeyboardKey.BACKSPACE, ...alphanumerics]
         .map((k) => k.toLowerCase())
         .includes(event.key.toLowerCase())
     ) {
