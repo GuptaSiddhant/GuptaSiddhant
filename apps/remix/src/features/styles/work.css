@@ -1,0 +1,77 @@
+/*
+ * Work list and case study (docs/design/spec.md 2.2 and 2.3). Ported from
+ * mockups/src/shared.css; the pieces that Phase 1 already ported (filter,
+ * factbar, metrics, stack, next, toc) live in components.css.
+ */
+@layer components {
+  /* ───────── Archive list ───────── */
+  .archive-intro { max-width: 38rem; margin-bottom: var(--s-6); color: var(--color-text-muted); }
+  .archive > li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .125rem var(--s-4); padding-block: var(--s-4); border-top: 1px solid var(--color-line); }
+  .archive > li:first-child { border-top-color: var(--color-line-strong); }
+  .archive .yr { grid-column: 1 / -1; font: 500 .8125rem/1.6 var(--font-mono); color: var(--color-text-subtle); }
+  .archive .ttl { font-weight: 600; }
+  .archive .ttl a { text-decoration: none; color: var(--color-text); }
+  .case h3 a { color: var(--color-text); }
+  .archive .ttl a::after { content: ""; position: absolute; inset: 0; }
+  .archive li:hover .ttl a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .archive .ttl a:focus-visible { outline: none; }
+  .archive li:has(a:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .archive .desc { grid-column: 1 / -1; color: var(--color-text-muted); font-size: .9375rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .archive .for { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--color-text-subtle); }
+  .archive .kind { grid-row: 2; grid-column: 2; align-self: start; }
+  .archive .ttl { grid-column: 1; }
+  @media (min-width: 48rem) {
+    .archive > li { grid-template-columns: 6rem minmax(0, 14rem) minmax(0, 1fr) 11rem 5rem; align-items: baseline; column-gap: var(--s-5); }
+    .archive .yr { grid-column: 1; }
+    .archive .ttl { grid-column: 2; }
+    .archive .desc { grid-column: 3; }
+    .archive .for { grid-column: 4; }
+    .archive .kind { grid-row: auto; grid-column: 5; justify-self: end; }
+  }
+
+  /* ───────── Case study ───────── */
+  .cs-head { padding-block: var(--s-4) var(--s-7); }
+  .cs-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem var(--s-5); }
+  .cs-head h1 { font: 400 var(--text-display)/1.04 var(--font-serif); letter-spacing: -.022em; margin-block: var(--s-4); text-wrap: balance; overflow-wrap: anywhere; }
+  .cs-head .lede { font-size: var(--text-lede); line-height: 1.5; color: var(--color-text-muted); max-width: 44rem; }
+  .crumb { min-height: 2.75rem; }
+  @media (min-width: 64rem) { .factbar { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); } .factbar > div { padding-block: var(--s-4); } }
+  .factbar > div { padding: var(--s-4) var(--s-4) var(--s-4) 0; border-bottom: 1px solid var(--color-line); min-width: 0; overflow-wrap: anywhere; }
+
+  .cs-cover { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); overflow: hidden; }
+  .cs-cover img { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 48rem) { .cs-cover { aspect-ratio: 16 / 8; } }
+
+  .cs-layout { display: grid; gap: var(--s-6); padding-block: var(--s-7) var(--s-8); }
+  .cs-layout > * { min-width: 0; }
+  .cs-body { counter-reset: sec fig; }
+  @media (min-width: 64rem) {
+    .cs-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); padding-block: var(--s-8) var(--s-9); }
+    .cs-body { grid-column: 4 / span 8; }
+    .cs-layout-plain .cs-body { grid-column: 1 / span 8; }
+    .cs-layout .toc .desktop { position: sticky; top: 6rem; }
+  }
+
+  /* Sections: the template's own and the body's `##` headings look alike. */
+  .cs-body .prose { counter-reset: none; max-width: none; }
+  .cs-prose > :not(figure) { max-width: var(--measure); }
+  .cs-section { padding-block: var(--s-6); border-top: 1px solid var(--color-line); scroll-margin-top: 5rem; }
+  .cs-section > h2 { font: 400 var(--text-h2)/1.15 var(--font-serif); letter-spacing: -.015em; margin-bottom: var(--s-5); text-wrap: balance; }
+  .cs-prose > h2 { margin-top: var(--s-6) !important; padding-top: var(--s-6); border-top: 1px solid var(--color-line); scroll-margin-top: 5rem; text-wrap: balance; }
+  .cs-prose > h2:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+  .cs-prose > h3 { scroll-margin-top: 5rem; }
+  .cs-prose > h2::before, .cs-section > h2::before {
+    counter-increment: sec; content: counter(sec, decimal-leading-zero); content: counter(sec, decimal-leading-zero) / "";
+    display: block; margin-bottom: var(--s-2); font: 500 var(--text-label)/1.4 var(--font-mono); letter-spacing: .08em; color: var(--color-accent);
+  }
+  .cs-prose > h2 { padding-bottom: var(--s-2); }
+  .cs-metrics { margin-block: var(--s-5); }
+  .cs-body > * + .cs-section, .cs-body > .cs-prose + .cs-section { margin-top: var(--s-6); }
+  .cs-body > .next { margin-top: var(--s-7); }
+  .next .t { overflow-wrap: anywhere; }
+
+  /* Gallery */
+  .gallery { display: grid; gap: var(--s-6); }
+  .gallery .fig { margin-block: 0; }
+  @media (min-width: 48rem) { .gallery-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

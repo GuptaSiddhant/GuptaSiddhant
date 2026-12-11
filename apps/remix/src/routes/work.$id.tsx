@@ -1,5 +1,4 @@
 import {
-  Link,
   type LoaderFunctionArgs,
   data,
   redirect,
@@ -7,40 +6,14 @@ import {
   useRouteError,
 } from "react-router";
 
-import { EditIcon } from "@gs/icons";
-import {
-  type ProjectProps,
-  getProject,
-  getProjectAssociationById,
-  getProjectCrossSell,
-} from "@gs/models/projects.server";
 import { getAuthUser } from "@gs/service/auth.server";
-import type { SummaryItem } from "@gs/summary";
-import SummarySlider from "@gs/summary/SummarySlider";
 import type { MetaArgs, MetaDescriptors } from "@gs/types";
-import Divider from "@gs/ui/Divider";
 import { ErrorSection } from "@gs/ui/Error";
-import Hero from "@gs/ui/Hero";
-import Mdx from "@gs/ui/Mdx";
-import Reader from "@gs/ui/Reader";
-import ShareTray from "@gs/ui/ShareTray";
-import TableOfContent, { type TocItem } from "@gs/ui/TableOfContent";
-import Tags from "@gs/ui/Tags";
-import { H2 } from "@gs/ui/Text";
 import { getErrorMessage } from "@gs/utils/error";
-import { extractTocFromMdx, transformContentToMdx } from "@gs/utils/mdx";
 import { generateArticleMeta } from "@gs/utils/meta";
 import { PATHS } from "@gs/utils/paths";
-
-interface LoaderData {
-  project: ProjectProps;
-  url: string;
-  mdx?: string;
-  toc?: TocItem[];
-  crossSell: SummaryItem[];
-  associationItem?: SummaryItem;
-  isAuthenticated: boolean;
-}
+import CaseStudy from "@gs/work/CaseStudy";
+import { getCaseStudyPage } from "@gs/work/work.server";
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const id = params.id;
@@ -51,27 +24,18 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
   const isAuthenticated = Boolean(await getAuthUser(request));
 
   try {
-    const { content, association, ...project } = await getProject(id);
+    const page = await getCaseStudyPage(id, isAuthenticated);
 
-    if (!isAuthenticated && project?.draft) {
+    // Drafts only render for signed-in editors.
+    if (!isAuthenticated && page.meta.draft) {
       return redirect(PATHS.work);
     }
 
-    const mdx = transformContentToMdx(content);
-    const toc = extractTocFromMdx(mdx);
-    const crossSell = await getProjectCrossSell(id);
-    const associationItem = await getProjectAssociationById(association);
-
-    return data<LoaderData>({
-      project,
-      url: request.url,
-      mdx,
-      toc,
-      crossSell,
-      associationItem,
-      isAuthenticated,
-    });
+    return data({ page, url: request.url, isAuthenticated });
   } catch (e) {
+    if (e instanceof Error && e.name === "NotFoundError") {
+      throw data(`Project '${id}' not found`, { status: 404 });
+    }
     const message = getErrorMessage(e);
     const reason = __IS_DEV__ ? `Reason: ${message}` : "";
     throw new Error(`Failed to load project '${id}'. ${reason}`);
@@ -83,7 +47,7 @@ export function meta({
   params,
   matches,
 }: MetaArgs<typeof loader>): MetaDescriptors {
-  return generateArticleMeta(data?.project, {
+  return generateArticleMeta(data?.page.meta, {
     url: data?.url,
     id: params.id,
     section: "Work",
@@ -92,78 +56,9 @@ export function meta({
 }
 
 export default function ProjectDetails(): JSX.Element {
-  const {
-    project,
-    url,
-    mdx,
-    toc = [],
-    crossSell,
-    associationItem,
-    isAuthenticated,
-  } = useLoaderData<LoaderData>();
-  const { id, title, subtitle, description, cover, icon, tags = [] } = project;
+  const { page, isAuthenticated } = useLoaderData<typeof loader>();
 
-  return (
-    <>
-      <Hero>
-        <Hero.Header
-          caption={{
-            to: PATHS.work,
-            label: "Project",
-            icon: "back",
-          }}
-          title={title}
-          subtitle={subtitle}
-        >
-          {isAuthenticated ? (
-            <Link
-              to={`/admin/editor/projects/${id}`}
-              className="w-max"
-              aria-label="Edit"
-            >
-              <EditIcon aria-hidden="true" />
-            </Link>
-          ) : null}
-          {associationItem?.icon ? (
-            <Link
-              to={
-                associationItem.linkUrl ||
-                `${PATHS.experience}#${associationItem.id}`
-              }
-              title={associationItem.subtitle || associationItem.title}
-            >
-              <img
-                src={associationItem.icon}
-                title={associationItem.subtitle}
-                alt={associationItem.subtitle}
-                className="h-8 w-8 rounded-xs bg-inverse object-contain"
-                loading="eager"
-              />
-            </Link>
-          ) : null}
-        </Hero.Header>
-
-        <Hero.Description description={description}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Tags.List tags={tags.sort()} className="justify-start" />
-            <ShareTray url={url} title={title} text={subtitle} />
-          </div>
-        </Hero.Description>
-
-        <Hero.Image src={cover} alt={title} icon={icon} />
-      </Hero>
-
-      <Reader id="main-content" leftColumn={<TableOfContent toc={toc} />}>
-        <Mdx mdx={mdx} />
-      </Reader>
-
-      <Divider />
-
-      <SummarySlider items={crossSell} crossSell>
-        <H2>More like this</H2>
-      </SummarySlider>
-    </>
-  );
+  return <CaseStudy data={page} isAuthenticated={isAuthenticated} />;
 }
 
 export function ErrorBoundary() {
