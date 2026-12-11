@@ -2,6 +2,7 @@ import { type LoaderFunctionArgs, data, useLoaderData } from "react-router";
 import { useRouteError } from "react-router";
 
 import Experience from "@gs/experience/Experience";
+import { withVisiblePlaceholders } from "@gs/experience/model";
 import { getExperiencePageData } from "@gs/experience/experience.server";
 import { getAuthUser } from "@gs/service/auth.server";
 import { ErrorSection } from "@gs/ui/Error";
@@ -18,10 +19,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     getAuthUser(request),
   ]);
 
+  const isAuthenticated = Boolean(user);
+
   return data({
     ...page,
+    roles: withVisiblePlaceholders(page.roles, isAuthenticated),
     command: about.terminalResume?.copyText,
-    isAuthenticated: Boolean(user),
+    isAuthenticated,
   });
 }
 

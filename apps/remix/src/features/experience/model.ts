@@ -193,6 +193,19 @@ export function toExperienceRole(
   };
 }
 
+/**
+ * Placeholder prompts are for signed-in editors only: for anyone else they are
+ * removed from the data, so they never reach the client payload.
+ */
+export function withVisiblePlaceholders(
+  roles: ExperienceRole[],
+  isAuthenticated: boolean,
+): ExperienceRole[] {
+  return isAuthenticated
+    ? roles
+    : roles.map((role) => ({ ...role, placeholders: [] }));
+}
+
 export function toEarlierRole(item: SummaryItem): EarlierRole {
   const { company, city } = splitOrganisation(item.subtitle);
 

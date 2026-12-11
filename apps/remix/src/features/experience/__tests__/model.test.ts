@@ -18,6 +18,7 @@ import {
   toExperienceRole,
   toRecommendations,
   toSkillRows,
+  withVisiblePlaceholders,
 } from "../model";
 
 const item = (id: string, extra: Partial<SummaryItem> = {}): SummaryItem =>
@@ -303,5 +304,26 @@ describe("toRecommendations", () => {
     );
 
     expect(result.map((r) => r.id)).toEqual(["short"]);
+  });
+});
+
+describe("withVisiblePlaceholders", () => {
+  const roles = [
+    toExperienceRole(item("accenture"), [], {
+      accenture: { placeholders: ["[x]"] },
+    }),
+  ];
+
+  test("removes the prompts for anonymous visitors", () => {
+    expect(withVisiblePlaceholders(roles, false)[0]?.placeholders).toEqual([]);
+    expect(JSON.stringify(withVisiblePlaceholders(roles, false))).not.toContain(
+      "[x]",
+    );
+  });
+
+  test("keeps them for signed-in editors", () => {
+    expect(withVisiblePlaceholders(roles, true)[0]?.placeholders).toEqual([
+      "[x]",
+    ]);
   });
 });
