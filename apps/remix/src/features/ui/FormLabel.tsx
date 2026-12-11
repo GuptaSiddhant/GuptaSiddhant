@@ -22,8 +22,8 @@ export default function FormLabel({
   vertical,
 }: FormLabelProps): JSX.Element | null {
   const styleClassName = clsx(
-    "bg-secondary hocus-within:bg-tertiary",
-    "text-secondary hocus-within:text-tertiary",
+    "bg-sunken hocus-within:bg-line",
+    "text-text-muted hocus-within:text-text",
   );
 
   return (

@@ -39,8 +39,8 @@ export default function Input({
         list={hasDatalist ? datalistId : undefined}
         className={clsx(
           className,
-          "peer flex-1 rounded-sm bg-secondary px-2 py-1 text-base",
-          "read-only:text-disabled disabled:text-disabled",
+          "peer flex-1 rounded-sm bg-sunken px-2 py-1 text-base",
+          "read-only:text-text-subtle disabled:text-text-subtle",
         )}
       />
       {hasDatalist ? (
