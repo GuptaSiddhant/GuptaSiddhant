@@ -1,0 +1,47 @@
+/*
+ * Writing (docs/design/spec.md 2.5): the post list grouped by year, and the
+ * article header, body and footer. The article reuses the case-study grid
+ * (`cs-layout`, `cs-body`) and prose from work.css and prose.css.
+ */
+@layer components {
+  /* ───────── Index ───────── */
+  .posts-year.section { padding-block: var(--s-6); }
+  .posts-year + .posts-year { border-top-color: var(--color-line); }
+  .posts-year .margin h2.label { position: sticky; top: 6rem; display: block; }
+  .page-head .rss { display: inline-flex; margin-top: var(--s-5); }
+
+  .posts > li { position: relative; display: grid; grid-template-columns: 1fr; gap: .125rem var(--s-4); padding-block: var(--s-4); border-top: 1px solid var(--color-line); }
+  .posts > li:first-child { border-top-color: var(--color-line-strong); }
+  .posts .date { font: 500 .8125rem/1.6 var(--font-mono); color: var(--color-text-subtle); }
+  .posts .ttl { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; }
+  .posts .ttl a { color: var(--color-text); text-decoration: none; }
+  .posts .ttl a::after { content: ""; position: absolute; inset: 0; }
+  .posts li:hover .ttl a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  .posts .ttl a:focus-visible { outline: none; }
+  .posts li:has(a:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .posts .desc { color: var(--color-text-muted); font-size: .9375rem; max-width: 40rem; }
+  .posts .rt { font: 500 .8125rem/1.6 var(--font-mono); color: var(--color-text-subtle); }
+  @media (min-width: 48rem) {
+    .posts > li { grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-5); }
+    .posts .date { grid-column: 1; grid-row: 1; }
+    .posts .ttl { grid-column: 2; grid-row: 1; }
+    .posts .desc { grid-column: 2; grid-row: 2; }
+    .posts .rt { grid-column: 3; grid-row: 1; justify-self: end; }
+  }
+
+  /* ───────── Article ───────── */
+  .article-head h1 { font: 400 var(--text-h1)/1.08 var(--font-serif); letter-spacing: -.02em; max-width: 24ch; }
+  .article-head .original { margin-top: var(--s-4); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .article-prose h2 { counter-increment: none; }
+  .article-foot { display: grid; gap: var(--s-6); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--color-line-strong); }
+  .article-foot .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); }
+  .adjacent { display: grid; gap: var(--s-5); }
+  .adjacent .next { padding-block: var(--s-4); border-top: 1px solid var(--color-line); }
+  .adjacent .next .t { font: 400 1.375rem/1.25 var(--font-serif); letter-spacing: -.01em; gap: var(--s-3); }
+  .adjacent .next:hover .icon { transform: none; }
+  @media (min-width: 48rem) { .adjacent { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } .adjacent > :last-child:not(:first-child) { text-align: right; } .adjacent > :last-child .t { justify-content: flex-end; } }
+}
+
+@media print {
+  .article-foot { display: none; }
+}

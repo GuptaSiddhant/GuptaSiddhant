@@ -1,97 +1,59 @@
 import {
+  Link,
   type LoaderFunctionArgs,
   data,
   useLoaderData,
   useRouteError,
 } from "react-router";
+import { Rss } from "lucide-react";
 
-import { getBlogSummaryItems } from "@gs/models/blog.server";
 import { getAuthUser } from "@gs/service/auth.server";
-import {
-  SortByOption,
-  type SummaryItem,
-  ViewAsOption,
-  filterSortSummaryItems,
-  getUniqueTagsFromSummaryItems,
-} from "@gs/summary";
-import SummaryGrid from "@gs/summary/SummaryGrid";
-import SummaryHero from "@gs/summary/SummaryHero";
-import SummaryTimeline from "@gs/summary/SummaryTimeline";
-import type { UniqueTag } from "@gs/types";
 import { ErrorSection } from "@gs/ui/Error";
+import WritingList from "@gs/writing/WritingList";
+import { getWritingIndex } from "@gs/writing/writing.server";
 import {
   type MetaArgs,
   type MetaDescriptors,
   createMetaTitle,
   extractMetaFromMetaMatches,
 } from "@gs/utils/meta";
-import { parseGetAllSearchParams } from "@gs/utils/navigation";
-
-interface LoaderData {
-  title: string;
-  summaryItems: SummaryItem[];
-  selectedTag: string;
-  sortBy: SortByOption;
-  viewAs: ViewAsOption;
-  tags: UniqueTag[];
-}
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { searchParams } = new URL(request.url);
   const isAuthenticated = Boolean(await getAuthUser(request));
 
-  const items = await getBlogSummaryItems(isAuthenticated);
-  const selectedTags = parseGetAllSearchParams(searchParams, "tag") ?? [];
-  const viewAs =
-    (searchParams?.get("view") as ViewAsOption) || ViewAsOption.Timeline;
-  const sortBy =
-    (searchParams?.get("sort") as SortByOption) || SortByOption.Latest;
-
-  const tags = getUniqueTagsFromSummaryItems(items);
-  const summaryItems = filterSortSummaryItems(items, {
-    selectedTags,
-    sortBy,
-  });
-
-  return data<LoaderData>({
-    title: "Writing",
-    summaryItems,
-    selectedTag: selectedTags[0],
-    sortBy,
-    viewAs,
-    tags,
-  });
+  return data(await getWritingIndex(isAuthenticated));
 }
 
-export function meta({
-  loaderData: data,
-  matches,
-}: MetaArgs<typeof loader>): MetaDescriptors {
+export function meta({ matches }: MetaArgs<typeof loader>): MetaDescriptors {
   const rootMeta = extractMetaFromMetaMatches(matches, { exclude: ["title"] });
 
-  return [{ title: createMetaTitle(data?.title) }, ...rootMeta];
+  return [{ title: createMetaTitle("Writing") }, ...rootMeta];
 }
 
 export default function Writing(): JSX.Element {
-  const { title, summaryItems, viewAs, selectedTag, sortBy, tags } =
-    useLoaderData<LoaderData>();
+  const { count, years } = useLoaderData<typeof loader>();
 
   return (
     <>
-      <SummaryHero
-        filterPlaceholder="All posts"
-        title={title}
-        subtitle="Thoughts on somethings. Sometimes everything."
-        tags={tags}
-        selectedTag={selectedTag}
-        sortBy={sortBy}
-        viewAs={viewAs}
-      />
+      <header className="page-head">
+        <p className="label">
+          <b>Writing</b> · {count} {count === 1 ? "post" : "posts"}
+        </p>
+        <h1>Writing</h1>
+        {/* TODO(owner): the spec draft ("Notes on front-end architecture,
+            accessibility and leading engineering teams.") is only true once
+            such posts exist (spec 5.6). */}
+        <p className="lede">Notes and write-ups on design and engineering.</p>
+        <Link to="/feed.xml" reloadDocument className="link-arrow rss">
+          <Rss className="icon" aria-hidden="true" />
+          RSS feed
+        </Link>
+      </header>
 
-      {viewAs === ViewAsOption.Grid ? (
-        <SummaryGrid items={summaryItems} />
+      {count > 0 ? (
+        <WritingList years={years} />
       ) : (
-        <SummaryTimeline items={summaryItems} />
+        <p className="section">Nothing here yet.</p>
       )}
     </>
   );
@@ -99,6 +61,6 @@ export default function Writing(): JSX.Element {
 
 export function ErrorBoundary() {
   return (
-    <ErrorSection error={useRouteError()} title={"Could not load writing."} />
+    <ErrorSection error={useRouteError()} title="Could not load writing." />
   );
 }

@@ -1,128 +1,76 @@
-import clsx from "clsx";
+import { Search } from "lucide-react";
+import { useContext, useId } from "react";
 
-import { type ErrorResponse, isRouteErrorResponse } from "react-router";
+import { Link } from "react-router";
 
-import Logo from "@gs/root/Logo";
-import Hero from "@gs/ui/Hero";
+import { SearchContext } from "@gs/search/context";
+import { PATHS } from "@gs/utils/paths";
 
 import CodeBlock from "./CodeBlock";
+import { type ErrorViewOptions, getErrorView } from "./error-view";
 
-export interface ErrorSectionProps {
-  message?: string;
-  title?: string;
-  children?: React.ReactNode;
-  caption?: string;
-  className?: string;
+export interface ErrorSectionProps extends ErrorViewOptions {
   error?: unknown;
+  children?: React.ReactNode;
 }
 
-export function ErrorPage({
+const HELP_LINKS = [
+  { to: PATHS.work, label: "Work" },
+  { to: PATHS.experience, label: "Experience" },
+  { to: PATHS.home, label: "Home" },
+] as const;
+
+/**
+ * Error page content (spec 2.7), rendered inside the normal shell. Left
+ * aligned, no illustration: the status, a heading, one line of help, three
+ * links and a search button. The HTTP status of the response comes from the
+ * route error itself, not from this component. Stack traces only render in
+ * development.
+ */
+export function ErrorSection({
+  error,
   children,
-  ...props
-}: ErrorSectionProps): JSX.Element | null {
+  ...options
+}: ErrorSectionProps): JSX.Element {
+  const { eyebrow, title, message, details } = getErrorView(error, options);
+  const search = useContext(SearchContext);
+  const titleId = useId();
+
   return (
-    <ErrorSection
-      {...props}
-      className={clsx(
-        "mx-auto mt-[10vh] rounded-lg px-16",
-        "bg-surface text-lg",
-      )}
-    >
-      <div className="absolute -top-4">
-        <Logo />
-      </div>
+    <section aria-labelledby={titleId} className="page-head error-page">
+      <p className="label">{eyebrow}</p>
+      <h1 id={titleId}>{title}</h1>
+      <p className="lede">{message}</p>
+
+      <ul className="help-links">
+        {HELP_LINKS.map(({ to, label }) => (
+          <li key={to}>
+            <Link to={to} className="link-arrow">
+              {label}
+            </Link>
+          </li>
+        ))}
+        {search ? (
+          <li>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={search.openSearch}
+            >
+              <Search className="icon" aria-hidden="true" />
+              Search the site
+            </button>
+          </li>
+        ) : null}
+      </ul>
 
       {children}
-    </ErrorSection>
+
+      {__IS_DEV__ && details ? (
+        <CodeBlock lang="bash">{details}</CodeBlock>
+      ) : null}
+    </section>
   );
 }
 
-export function ErrorSection({
-  children,
-  className,
-  error,
-  ...props
-}: ErrorSectionProps): JSX.Element | null {
-  const errorTexts = getRouteErrorTexts(error);
-  const title = props.title || errorTexts.title;
-  const caption = props.caption || errorTexts.caption;
-  const message = props.message || errorTexts.message;
-  const data = errorTexts.data;
-
-  return (
-    <Hero className={className}>
-      <Hero.Header caption={{ label: caption, icon: "error" }} title={title} />
-      <Hero.Description description={message}>
-        {children}
-
-        <button
-          type="button"
-          className="btn btn-secondary w-max"
-          onClick={() => typeof window !== "undefined" && window.history.go(-1)}
-        >
-          Go back
-        </button>
-
-        {__IS_DEV__ && data ? (
-          <CodeBlock lang="bash">{data.toString()}</CodeBlock>
-        ) : null}
-      </Hero.Description>
-    </Hero>
-  );
-}
-
-function getRouteErrorTexts(error: unknown): {
-  title: string;
-  caption: string;
-  message?: string;
-  data: unknown;
-} {
-  const defaultResult = {
-    title: "Something went wrong.",
-    caption: "Error",
-    message: undefined,
-    data: undefined,
-  };
-
-  if (!error) return defaultResult;
-
-  if (isRouteErrorResponse(error)) {
-    return {
-      title: getErrorResponseTitle(error),
-      caption: `Error ${error.status.toString()}`,
-      message: undefined,
-      data: error.data,
-    };
-  }
-
-  if (error instanceof Error) {
-    return {
-      title: error.name,
-      caption: "Error",
-      message: error.message,
-      data: error.stack,
-    };
-  }
-
-  return defaultResult;
-}
-
-export function getErrorResponseTitle(error: ErrorResponse): string {
-  const { status, statusText, data } = error;
-
-  const defaultMessages = {
-    400: "Oops! There is something wrong with what you requested.",
-    401: "Oops! Looks like you tried to visit a page that you do not have access to.",
-    402: "Oops! Looks like you need to pay the piper to access this page.",
-    403: "Oops! Looks like you tried to visit a page that you do not have access to.",
-    404: "Oops! Looks like you tried to visit a page that does not exist.",
-    405: "Oops! Looks like you tried to use an unsupported METHOD.",
-    500: "Oops! This one is on us. We are working on fixing it.",
-  } satisfies Record<number, string>;
-
-  return (
-    statusText ||
-    defaultMessages[status as keyof typeof defaultMessages] ||
-    String(data)
-  );
-}
+export default ErrorSection;

@@ -1,13 +1,9 @@
-import {
-  Scripts,
-  ScrollRestoration,
-  isRouteErrorResponse,
-  useRouteError,
-} from "react-router";
+import { Scripts, ScrollRestoration, useRouteError } from "react-router";
 
 import AriaRouterProvider from "@gs/root/AriaRouterProvider";
-import CodeBlock from "@gs/ui/CodeBlock";
-import { ErrorSection, getErrorResponseTitle } from "@gs/ui/Error";
+import { ErrorSection } from "@gs/ui/Error";
+import { getErrorView } from "@gs/ui/error-view";
+import { createMetaTitle } from "@gs/utils/meta";
 
 import AppLayout from "./AppLayout";
 import Document from "./Document";
@@ -15,47 +11,26 @@ import useRootData from "./useRootData";
 
 /**
  * Errors (including 404) render inside the full shell: `<html lang>`, a
- * `<title>`, the header/nav, `<main>` with an `<h1>`, and the footer.
+ * `<title>`, the header/nav, `<main>` with an `<h1>`, and the footer. The
+ * HTTP status is the one of the route error (404 for an unknown URL, 500 for
+ * a thrown error). Stack traces never render in production.
  */
 export default function RootErrorBoundary() {
   const error = useRouteError();
-  const { themeName, about } = useRootData();
+  const { themeName } = useRootData();
 
   if (!error) return null;
 
-  let caption = "Unknown Error";
-  let title: string | undefined;
-  let message: string | undefined;
-  let details: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    caption = `Error ${error.status.toString()}`;
-    title =
-      error.status === 404 ? "Page not found" : getErrorResponseTitle(error);
-    message =
-      error.status === 404
-        ? "Oops! Looks like you tried to visit a page that does not exist."
-        : undefined;
-    details = typeof error.data === "string" ? error.data : undefined;
-  } else if (error instanceof Error) {
-    caption = error.name;
-    message = error.message;
-    details = error.stack;
-  } else {
-    message = String(error);
-  }
-
-  const siteName = about?.name || "Gupta Siddhant";
+  const { status, title } = getErrorView(error);
+  const documentTitle =
+    status === 404 ? "Page not found" : status >= 500 ? "Error" : title;
 
   return (
     <Document error themeName={themeName}>
-      <title>{`${caption}${title ? ` - ${title}` : ""} | ${siteName}`}</title>
+      <title>{createMetaTitle(documentTitle)}</title>
       <AriaRouterProvider>
         <AppLayout>
-          <ErrorSection caption={caption} title={title} message={message}>
-            {/* Stack traces never render in production. */}
-            {__IS_DEV__ && details ? <CodeBlock>{details}</CodeBlock> : null}
-          </ErrorSection>
+          <ErrorSection error={error} />
           <ScrollRestoration />
           <Scripts />
         </AppLayout>

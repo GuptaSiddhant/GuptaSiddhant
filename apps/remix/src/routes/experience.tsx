@@ -1,22 +1,11 @@
-import {
-  Link,
-  type LoaderFunctionArgs,
-  data,
-  useLoaderData,
-} from "react-router";
-import { FileUser as ResumeIcon } from "lucide-react";
+import { type LoaderFunctionArgs, data, useLoaderData } from "react-router";
+import { useRouteError } from "react-router";
 
-import { ModelName } from "@gs/models";
-import type { AboutInfo } from "@gs/models/about-info.model";
-import { getAboutInfo } from "@gs/models/about.server";
-import { getCareerSummaryItems } from "@gs/models/career.server";
-import { getEducationSummaryItems } from "@gs/models/education.server";
+import Experience from "@gs/experience/Experience";
+import { withVisiblePlaceholders } from "@gs/experience/model";
+import { getExperiencePageData } from "@gs/experience/experience.server";
 import { getAuthUser } from "@gs/service/auth.server";
-import { type SummaryItem, filterSortSummaryItems } from "@gs/summary";
-import SummaryTimeline from "@gs/summary/SummaryTimeline";
-import Hero from "@gs/ui/Hero";
-import { ButtonLink } from "@gs/ui/Button";
-import { Paragraph } from "@gs/ui/Text";
+import { ErrorSection } from "@gs/ui/Error";
 import {
   type MetaArgs,
   type MetaDescriptors,
@@ -24,39 +13,19 @@ import {
   extractMetaFromMetaMatches,
 } from "@gs/utils/meta";
 
-interface LoaderData {
-  isAuthenticated: boolean;
-  aboutInfo: AboutInfo;
-  items: SummaryItem[];
-}
-
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { searchParams } = new URL(request.url);
-
-  const isAuthenticated = Boolean(await getAuthUser(request));
-
-  const [aboutInfo, careerList, educationList] = await Promise.all([
-    getAboutInfo(),
-    getCareerSummaryItems(isAuthenticated),
-    getEducationSummaryItems(isAuthenticated),
+  const [{ about, ...page }, user] = await Promise.all([
+    getExperiencePageData(),
+    getAuthUser(request),
   ]);
 
-  const lifelineSelectedCategory = (searchParams.get("category")?.toString() ??
-    "") as ModelName;
+  const isAuthenticated = Boolean(user);
 
-  const summaryItems =
-    lifelineSelectedCategory === ModelName.Education
-      ? educationList
-      : lifelineSelectedCategory === ModelName.Career
-        ? careerList
-        : [...careerList, ...educationList];
-
-  const items = filterSortSummaryItems(summaryItems);
-
-  return data<LoaderData>({
+  return data({
+    ...page,
+    roles: withVisiblePlaceholders(page.roles, isAuthenticated),
+    command: about.terminalResume?.copyText,
     isAuthenticated,
-    aboutInfo,
-    items,
   });
 }
 
@@ -66,53 +35,12 @@ export function meta({ matches }: MetaArgs<typeof loader>): MetaDescriptors {
   return [{ title: createMetaTitle("Experience") }, ...rootMeta];
 }
 
-export default function About(): JSX.Element {
-  const { items, aboutInfo } = useLoaderData<LoaderData>();
-
-  return (
-    <>
-      <AboutHero bio={aboutInfo.bio?.split("\n")} />
-
-      <SummaryTimeline items={items} />
-    </>
-  );
+export default function ExperiencePage(): JSX.Element {
+  return <Experience {...useLoaderData<typeof loader>()} />;
 }
 
-function AboutHero({ bio = [] }: { bio?: string[] }): JSX.Element | null {
+export function ErrorBoundary() {
   return (
-    <Hero>
-      <Hero.Header
-        title="About me"
-        subtitle={["Full-stack developer", "UI designer"].join(" | ")}
-      />
-      <Hero.Description>
-        {bio.map((text, index) => (
-          <Paragraph
-            className="text-lede text-text-muted"
-            key={index.toString()}
-          >
-            {text}
-          </Paragraph>
-        ))}
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-          <ButtonLink
-            variant="secondary"
-            href="/resume.pdf"
-            download="Siddhant-Gupta-Resume.pdf"
-          >
-            <ResumeIcon className="icon" aria-hidden="true" />
-            Download PDF
-          </ButtonLink>
-          <span>
-            or try the customisable{" "}
-            <Link to="/resume" className="link">
-              Resume builder
-            </Link>
-            .
-          </span>
-        </div>
-      </Hero.Description>
-    </Hero>
+    <ErrorSection error={useRouteError()} title="Problem with experience." />
   );
 }

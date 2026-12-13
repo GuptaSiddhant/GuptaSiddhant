@@ -1,0 +1,7 @@
+/* Error pages (docs/design/spec.md 2.7): left aligned in the first eight columns. */
+@layer components {
+  .error-page { max-width: 44rem; }
+  .error-page .help-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-6); margin-top: var(--s-6); }
+  .error-page .help-links .btn { margin-left: 0; }
+  .error-page pre, .error-page .code-block { margin-top: var(--s-6); }
+}
