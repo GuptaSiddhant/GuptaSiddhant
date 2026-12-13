@@ -3,6 +3,9 @@ import { LogSeverity } from "@gs/constants/logs-constants";
 import { GCP_PROJECT_ID } from "@gs/constants";
 import { googleServiceAccount } from "@gs/firebase/credentials";
 
+/** Local and CI servers (no real credentials) only log to the console. */
+const DISABLE_CLOUD_LOGGING = Boolean(process.env.DISABLE_CLOUD_LOGGING);
+
 export default class Logger {
   #name: string;
   #logInstance: Log | undefined;
@@ -22,7 +25,7 @@ export default class Logger {
   #createLoggerWithSeverity = (severity: LogSeverity, metadata?: object) => {
     return async (text: string): Promise<void> => {
       try {
-        if (!this.#logInstance || __IS_DEV__) {
+        if (!this.#logInstance || __IS_DEV__ || DISABLE_CLOUD_LOGGING) {
           return;
         }
 
@@ -36,6 +39,8 @@ export default class Logger {
             text,
           ),
         );
+      } catch {
+        // Cloud Logging being unreachable must never crash the server.
       } finally {
         console.log(`[${severity}] ${this.#name}:`, text);
       }

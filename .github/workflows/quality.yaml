@@ -1,0 +1,100 @@
+name: Accessibility and Lighthouse
+# Separate from ci.yaml so the lint/test/build job stays fast. Everything runs
+# against a production build served locally with a seeded SQLite database: no
+# secrets, no remote Turso, no Firebase, so it also works for PRs from forks.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y:
+    name: Axe and mobile navigation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Enable pnpm (corepack)
+        run: corepack enable
+
+      - name: Setup node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build remix app
+        run: pnpm --filter gs-remix build
+
+      # The Playwright version is pinned in apps/remix/package.json.
+      - name: Install Chromium
+        run: pnpm --filter gs-remix exec playwright install --with-deps chromium
+
+      - name: Axe sweep and mobile navigation (seeded local server)
+        run: |
+          mkdir -p apps/remix/.ci
+          pnpm --filter gs-remix ci:a11y 2>&1 | tee apps/remix/.ci/a11y-report.txt
+
+      - name: Upload axe report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-report
+          path: |
+            apps/remix/.ci/a11y-report.txt
+            apps/remix/.ci/server.log
+          if-no-files-found: ignore
+
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Enable pnpm (corepack)
+        run: corepack enable
+
+      - name: Setup node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build remix app
+        run: pnpm --filter gs-remix build
+
+      # Uses the Chrome that ships with the runner image (chrome-launcher
+      # finds google-chrome-stable on its own).
+      - name: Lighthouse CI (seeded local server)
+        run: |
+          mkdir -p apps/remix/.ci
+          pnpm --filter gs-remix ci:lhci 2>&1 | tee apps/remix/.ci/lhci-report.txt
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: |
+            apps/remix/.lighthouseci
+            apps/remix/.ci/lhci-report.txt
+            apps/remix/.ci/server.log
+          if-no-files-found: ignore
