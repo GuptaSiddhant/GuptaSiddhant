@@ -71,7 +71,10 @@ export interface AboutInfo {
     title: string;
     adjectives: string[];
   };
-  currentCompany?: string;
+  /** An id of a career entry, or (legacy) the company object. */
+  currentCompany?:
+    | string
+    | { name?: string; link?: string; hiringLink?: string };
   techStack?: string[];
   heroAdjectives?: string[];
   link?: Record<AboutLinkKey, string>;

@@ -37,15 +37,9 @@ export function filterSortSummaryItems(
 
   const filteredItems =
     selectedTags.length > 0 || query
-      ? items
-          .filter(filterPublishedSummaryItemPredicate)
-          .filter((item) =>
-            filterSummaryItemsByQueryAndTagsPredicate(
-              item,
-              selectedTags,
-              query,
-            ),
-          )
+      ? items.filter((item) =>
+          filterSummaryItemsByQueryAndTagsPredicate(item, selectedTags, query),
+        )
       : items;
 
   const sortPredicate =
@@ -80,10 +74,6 @@ export function sortSummaryItemsByFeaturedPredicate(
   const bFeatured = b.featured ? 1 : 0;
 
   return bFeatured > aFeatured ? 1 : -1;
-}
-
-export function filterPublishedSummaryItemPredicate(item: SummaryItem) {
-  return __IS_DEV__ || !item.draft;
 }
 
 export function filterSummaryItemsByQueryAndTagsPredicate(

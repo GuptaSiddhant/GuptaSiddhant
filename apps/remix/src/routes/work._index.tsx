@@ -5,7 +5,8 @@ import {
   useRouteError,
 } from "react-router";
 
-import { getBlogSummaryItems } from "@gs/models/blog.server";
+import { getProjectsSummaryItems } from "@gs/models/projects.server";
+import { getAuthUser } from "@gs/service/auth.server";
 import {
   SortByOption,
   type SummaryItem,
@@ -37,11 +38,11 @@ interface LoaderData {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { searchParams } = new URL(request.url);
-
-  const items = await getBlogSummaryItems();
+  const isAuthenticated = Boolean(await getAuthUser(request));
+  const items = await getProjectsSummaryItems(isAuthenticated);
   const selectedTags = parseGetAllSearchParams(searchParams, "tag") ?? [];
   const viewAs =
-    (searchParams?.get("view") as ViewAsOption) || ViewAsOption.Timeline;
+    (searchParams?.get("view") as ViewAsOption) || ViewAsOption.Grid;
   const sortBy =
     (searchParams?.get("sort") as SortByOption) || SortByOption.Latest;
 
@@ -52,8 +53,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 
   return data<LoaderData>({
-    title: "Blog",
     summaryItems,
+    title: "Work",
     selectedTag: selectedTags[0],
     sortBy,
     viewAs,
@@ -70,23 +71,24 @@ export function meta({
   return [{ title: createMetaTitle(data?.title) }, ...rootMeta];
 }
 
-export default function Blog(): JSX.Element {
+export default function Work(): JSX.Element {
   const { title, summaryItems, viewAs, selectedTag, sortBy, tags } =
     useLoaderData<LoaderData>();
 
   return (
     <>
       <SummaryHero
-        filterPlaceholder="All posts"
+        filterPlaceholder="All projects"
         title={title}
-        subtitle="Thoughts on somethings. Sometimes everything."
+        subtitle="I have been busy over the years, trying different things. Some are
+        big, some are small and some are unfinished."
         tags={tags}
         selectedTag={selectedTag}
         sortBy={sortBy}
         viewAs={viewAs}
       />
 
-      {viewAs === ViewAsOption.Grid ? (
+      {!viewAs || viewAs === ViewAsOption.Grid ? (
         <SummaryGrid items={summaryItems} />
       ) : (
         <SummaryTimeline items={summaryItems} />
@@ -97,6 +99,6 @@ export default function Blog(): JSX.Element {
 
 export function ErrorBoundary() {
   return (
-    <ErrorSection error={useRouteError()} title={"Could not load blog."} />
+    <ErrorSection error={useRouteError()} title={"Could not load work."} />
   );
 }

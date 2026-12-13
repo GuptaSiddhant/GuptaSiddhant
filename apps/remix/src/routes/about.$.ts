@@ -1,9 +1,8 @@
 import { type LoaderFunctionArgs } from "react-router";
 
-import { redirectToAbout } from "@gs/models/about.server";
+import { redirectLegacy } from "@gs/utils/legacy-redirect.server";
 
-export async function loader({ params }: LoaderFunctionArgs) {
-  return redirectToAbout(params["*"]);
+/** Legacy URL: permanently redirected to the new structure (spec 1.2). */
+export function loader({ request }: LoaderFunctionArgs) {
+  return redirectLegacy(request);
 }
-
-export function CatchBoundary() {}

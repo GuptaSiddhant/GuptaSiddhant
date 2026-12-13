@@ -11,7 +11,7 @@ describe("isExternalHref", () => {
   ])("treats %s as external", (href) =>
     expect(isExternalHref(href)).toBe(true),
   );
-  it.each(["/projects", "#contact", "about", "./x", "/resume.pdf"])(
+  it.each(["/work", "#contact", "about", "./x", "/resume.pdf"])(
     "treats %s as internal",
     (href) => expect(isExternalHref(href)).toBe(false),
   );

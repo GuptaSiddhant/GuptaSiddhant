@@ -37,8 +37,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const [aboutInfo, careerList, educationList] = await Promise.all([
     getAboutInfo(),
-    getCareerSummaryItems(),
-    getEducationSummaryItems(),
+    getCareerSummaryItems(isAuthenticated),
+    getEducationSummaryItems(isAuthenticated),
   ]);
 
   const lifelineSelectedCategory = (searchParams.get("category")?.toString() ??
@@ -63,7 +63,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export function meta({ matches }: MetaArgs<typeof loader>): MetaDescriptors {
   const rootMeta = extractMetaFromMetaMatches(matches, { exclude: ["title"] });
 
-  return [{ title: createMetaTitle("About") }, ...rootMeta];
+  return [{ title: createMetaTitle("Experience") }, ...rootMeta];
 }
 
 export default function About(): JSX.Element {

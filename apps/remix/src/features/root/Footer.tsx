@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 
 import { Link } from "react-router";
 
+import { SITE_ROLE } from "@gs/constants";
 import TerminalChip from "@gs/ui/TerminalChip";
 
 import {
@@ -55,7 +56,7 @@ export default function Footer(): JSX.Element {
         <div className="footer-grid">
           <div className="ident">
             <strong translate="no">{name}</strong>
-            {about?.title ? <span>{about.title}</span> : null}
+            <span>{SITE_ROLE} · Helsinki, Finland</span>
             {command ? <TerminalChip command={command} /> : null}
           </div>
 

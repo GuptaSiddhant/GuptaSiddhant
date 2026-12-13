@@ -1,6 +1,6 @@
 import { type LoaderFunctionArgs } from "react-router";
 
-import { ONE_DAY_IN_S } from "@gs/constants";
+import { ONE_DAY_IN_S, SITE_ROLE } from "@gs/constants";
 import { getAboutInfo } from "@gs/models/about.server";
 import { internalNavigationLinks } from "@gs/root/useNavigationLinks";
 import { DEFAULT_THEME, getThemeFromThemeName } from "@gs/theme";
@@ -21,7 +21,7 @@ export async function loader({
     id: "com.guptasiddhant.web",
     name: about.name,
     short_name: about.shortName,
-    description: about.title,
+    description: SITE_ROLE,
     start_url,
     scope: ".",
     theme_color: themeColor,

@@ -7,6 +7,8 @@ import { type SummaryItem } from "@gs/summary";
 import type { MetaDescriptors } from "@gs/types";
 import { BlogPosting, WithContext } from "schema-dts";
 
+import { getCanonicalUrl } from "./paths";
+
 export function createMetaTitle(title?: string) {
   if (!title) return AUTHOR_NAME;
 
@@ -60,6 +62,8 @@ export function generateArticleMeta(
     url?.origin || ""
   }/social-image.png?${searchParams.toString()}`;
 
+  const canonicalUrl = getCanonicalUrl(options?.url);
+
   const publishedTime = date ? new Date(date).toISOString() : undefined;
 
   const essentialMeta = extractEssentialMetaFromMetaMatches(
@@ -77,7 +81,10 @@ export function generateArticleMeta(
     { property: "og:description", content: description || subtitle },
     { property: "og:author", content: AUTHOR_NAME },
     { property: "og:image", content: socialImageUrl },
-    { property: "og:url", content: options?.url },
+    { property: "og:url", content: canonicalUrl ?? options?.url },
+    ...(canonicalUrl
+      ? [{ tagName: "link", rel: "canonical", href: canonicalUrl } as const]
+      : []),
     { property: "og:type", content: "article" },
     { property: "og:section", content: options?.section },
     { property: "og:tag", content: tags.join(",") },

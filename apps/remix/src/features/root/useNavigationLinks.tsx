@@ -2,6 +2,7 @@ import { type AboutInfo } from "@gs/models/about-info.model";
 import { useSearch } from "@gs/search";
 import type { ThemeName } from "@gs/theme";
 import type { NavigationLinkProps } from "@gs/types";
+import { PATHS } from "@gs/utils/paths";
 
 import type { NavigationRemoteConfig } from "./service.server";
 
@@ -18,30 +19,24 @@ export interface UseNavigationLinksProps {
   showWritingInNav?: boolean;
 }
 
-/*
- * TODO(phase-2): the design renames the routes (/projects -> /work,
- * /about -> /experience, /blog -> /writing, plus a /contact page). Phase 1 only
- * changes the labels and keeps the current hrefs.
- */
 const workLink: NavigationLinkProps = {
   id: "work",
-  to: "/projects",
+  to: PATHS.work,
   children: "Work",
 };
 const experienceLink: NavigationLinkProps = {
   id: "experience",
-  to: "/about",
+  to: PATHS.experience,
   children: "Experience",
 };
 const writingLink: NavigationLinkProps = {
   id: "writing",
-  to: "/blog",
+  to: PATHS.writing,
   children: "Writing",
 };
-/** TODO(phase-2): link to /contact. Until then it jumps to the CTA band. */
 const contactLink: NavigationLinkProps = {
   id: "contact",
-  to: "#contact",
+  to: PATHS.contact,
   children: "Contact",
 };
 

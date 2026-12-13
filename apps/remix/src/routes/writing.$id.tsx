@@ -26,6 +26,7 @@ import TableOfContent, { type TocItem } from "@gs/ui/TableOfContent";
 import Tags from "@gs/ui/Tags";
 import { H2 } from "@gs/ui/Text";
 import { getErrorMessage } from "@gs/utils/error";
+import { PATHS } from "@gs/utils/paths";
 import { extractTocFromMdx, transformContentToMdx } from "@gs/utils/mdx";
 import {
   type MetaArgs,
@@ -52,8 +53,8 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
 
   try {
     const { content, ...post } = await getBlogPost(id);
-    if (!__IS_DEV__ && post.draft) {
-      return redirect("/blog/");
+    if (!isAuthenticated && post.draft) {
+      return redirect(PATHS.writing);
     }
 
     const mdx = transformContentToMdx(content);
@@ -83,7 +84,7 @@ export function meta({
   return generateArticleMeta(data?.post, {
     url: data?.url,
     id: params.id,
-    section: "Blog",
+    section: "Writing",
     matches,
   });
 }
@@ -104,7 +105,7 @@ export default function BlogPostDetails(): JSX.Element {
       <Hero>
         <Hero.Header
           caption={{
-            to: "/blog",
+            to: PATHS.writing,
             label: "Blog",
             icon: "back",
           }}

@@ -58,7 +58,7 @@ function NavItems({
 
 /**
  * Primary navigation (spec 4.2): a `nav > ul > li > a` list, `aria-current`
- * on the current section (so /projects/:id marks Work). From 768px it sits
+ * on the current section (so /work/:id marks Work). From 768px it sits
  * in the header row. Below that the links move into a React Aria popover
  * opened by a menu button, which works with touch, keyboard and screen
  * readers; the button is the last of the header tools.

@@ -134,7 +134,7 @@ describe.concurrent("generateArticleMeta", () => {
           date: "2022-09-20",
         },
         {
-          url: "https://x.com/blog/test-post",
+          url: "https://x.com/writing/test-post",
           section: "Blog",
           matches: [],
         },
@@ -165,12 +165,17 @@ describe.concurrent("generateArticleMeta", () => {
           "property": "og:author",
         },
         {
-          "content": "https://x.com/social-image.png?title=Test+post&subtitle=&imageUrl=&url=https%3A%2F%2Fx.com%2Fblog%2Ftest-post&caption=Blog&authorName=Siddhant+Gupta&authorImageUrl=https%3A%2F%2Fpeople.aalto.fi%2Ffiles%2F1201903_x_512_3to4.jpg",
+          "content": "https://x.com/social-image.png?title=Test+post&subtitle=&imageUrl=&url=https%3A%2F%2Fx.com%2Fwriting%2Ftest-post&caption=Blog&authorName=Siddhant+Gupta&authorImageUrl=https%3A%2F%2Fpeople.aalto.fi%2Ffiles%2F1201903_x_512_3to4.jpg",
           "property": "og:image",
         },
         {
-          "content": "https://x.com/blog/test-post",
+          "content": "https://x.com/writing/test-post",
           "property": "og:url",
+        },
+        {
+          "href": "https://x.com/writing/test-post",
+          "rel": "canonical",
+          "tagName": "link",
         },
         {
           "content": "article",
@@ -217,10 +222,10 @@ describe.concurrent("generateArticleMeta", () => {
             "headline": "Test post",
             "image": undefined,
             "mainEntityOfPage": {
-              "@id": "https://x.com/blog/test-post",
+              "@id": "https://x.com/writing/test-post",
               "@type": "WebPage",
             },
-            "url": "https://x.com/blog/test-post",
+            "url": "https://x.com/writing/test-post",
           },
         },
       ]

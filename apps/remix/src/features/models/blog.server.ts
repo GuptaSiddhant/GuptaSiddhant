@@ -7,6 +7,7 @@ import {
   sortSummaryItemsByDateLatestFirstPredicate,
 } from "@gs/summary";
 import { querySummaryItemsByModelName } from "@gs/summary/service.server";
+import { PATHS } from "@gs/utils/paths";
 
 import type { BlogPostProps } from "./blog.model";
 
@@ -27,8 +28,9 @@ export async function getBlogKeys() {
   return db.queryKeys();
 }
 
-export async function getBlogSummaryItems() {
-  return querySummaryItemsByModelName(modelName);
+/** Published items; drafts are included only for signed-in editors. */
+export async function getBlogSummaryItems(includeDrafts = false) {
+  return querySummaryItemsByModelName(modelName, includeDrafts);
 }
 
 export async function getBlogPost(id: string): Promise<BlogPostProps> {
@@ -49,10 +51,10 @@ export async function getBlogPostCrossSell(
 
 export async function generateBlogFeed(origin: string) {
   const posts = await getBlogSummaryItems();
-  const baseUrl = `${origin}/blog`;
+  const baseUrl = `${origin}${PATHS.writing}`;
 
   return generateRss({
-    title: "GS Blog",
+    title: "Siddhant Gupta — Writing",
     description: "Thoughts on somethings. Sometimes everything.",
     link: baseUrl,
     origin,

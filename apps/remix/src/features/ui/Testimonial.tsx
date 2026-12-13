@@ -7,6 +7,8 @@ export interface TestimonialProps {
   /** Role and company. */
   role?: string;
   year?: string | number;
+  /** Where the recommendation lives ("More recommendations on LinkedIn"). */
+  source?: { href: string; label: string };
   /** `feature`: large pull quote. `card`: one of three on the experience page. */
   variant?: "feature" | "card";
   className?: string;
@@ -21,6 +23,7 @@ export default function Testimonial({
   name,
   role,
   year,
+  source,
   variant = "feature",
   className,
 }: TestimonialProps): JSX.Element {
@@ -35,6 +38,14 @@ export default function Testimonial({
         <b>{name}</b>
         {role ? <span className="role">, {role}</span> : null}
         {year ? <span className="role"> · {year}</span> : null}
+        {source ? (
+          <>
+            {" · "}
+            <a className="link" href={source.href}>
+              {source.label}
+            </a>
+          </>
+        ) : null}
       </figcaption>
     </figure>
   );

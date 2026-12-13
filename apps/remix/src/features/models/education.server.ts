@@ -22,8 +22,9 @@ export async function getEducationKeys() {
   return db.queryKeys();
 }
 
-export async function getEducationSummaryItems() {
-  return querySummaryItemsByModelName(modelName);
+/** Published items; drafts are included only for signed-in editors. */
+export async function getEducationSummaryItems(includeDrafts = false) {
+  return querySummaryItemsByModelName(modelName, includeDrafts);
 }
 
 export async function getEducationAssociatedProjects(id: string) {
