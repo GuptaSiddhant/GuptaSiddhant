@@ -20,13 +20,17 @@ function useShortcutHint(): string {
  * the visible text; the hint is decorative and announced via aria-keyshortcuts.
  */
 export default function SearchButton(): JSX.Element {
-  const { toggleSearchOpen } = useSearch();
+  const { isSearchOpen, openSearch, closeSearch } = useSearch();
   const hint = useShortcutHint();
 
   return (
     <Button
       className="btn btn-icon search-btn"
-      onPress={toggleSearchOpen}
+      onPress={(event) => {
+        const trigger = (event.target as HTMLElement).closest("button");
+        return isSearchOpen ? closeSearch() : openSearch(trigger);
+      }}
+      aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
     >
       <Search className="icon" aria-hidden="true" />

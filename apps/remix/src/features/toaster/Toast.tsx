@@ -46,9 +46,12 @@ export default function Toast(toast: ToastProps): JSX.Element {
     <ToastContext.Provider value={toast}>
       <div
         id={`toast-${id}`}
+        role={variant === "error" ? "alert" : "status"}
+        onFocus={() => setIsHovering(true)}
+        onBlur={() => setIsHovering(false)}
         className={clsx(
           className,
-          "relative w-full overflow-hidden rounded-sm border bg-secondary shadow-xl",
+          "relative w-full overflow-hidden rounded-md border bg-surface text-text shadow-2",
           dismissed ? "animate-disappear-ltr" : "animate-appear-rtl",
           getClassNameForToastVariant(variant),
         )}
@@ -86,13 +89,13 @@ function getClassNameForToastVariant(
 ): string {
   switch (variant) {
     case "success":
-      return bg ? "bg-green-500" : "border-green-500";
+      return bg ? "bg-success-solid" : "border-success";
     case "error":
-      return bg ? "bg-red-500" : "border-red-500";
+      return bg ? "bg-danger-solid" : "border-danger";
     case "info":
-      return bg ? "bg-blue-500" : "border-blue-500";
+      return bg ? "bg-accent-solid" : "border-accent";
     default:
-      return clsx(bg ? "bg-gray-500" : "border-gray-500");
+      return bg ? "bg-line-strong" : "border-line-strong";
   }
 }
 
@@ -107,8 +110,14 @@ function DismissToastButton({
   const { id } = useToast();
 
   return (
-    <button type="button" onClick={() => dismissToast(id)}>
-      {children || <CloseIcon className="text-danger" />}
+    <button
+      type="button"
+      className="btn btn-icon -m-2"
+      onClick={() => dismissToast(id)}
+    >
+      {children || (
+        <CloseIcon className="icon text-text-muted" aria-hidden="true" />
+      )}
       <span className="sr-only">Dismiss toast</span>
     </button>
   );
@@ -132,7 +141,10 @@ function Progress({ isPaused = false }: { isPaused?: boolean }): JSX.Element {
   }, [remainingTimeInMs, id, dismissToast]);
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 h-1">
+    <div
+      className="absolute bottom-0 left-0 right-0 h-1 motion-reduce:hidden"
+      aria-hidden="true"
+    >
       <div
         className={getClassNameForToastVariant(variant, true)}
         style={{

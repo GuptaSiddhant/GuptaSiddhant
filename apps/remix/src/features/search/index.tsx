@@ -14,6 +14,7 @@ export default function Search({
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
 
   const {
     dialogRef,
@@ -27,6 +28,8 @@ export default function Search({
       if (inputRef.current) {
         inputRef.current.value = "";
       }
+      setInputValue("");
+      setStatusMessage("");
     },
   });
 
@@ -47,6 +50,8 @@ export default function Search({
         openSearchWithInput,
         inputValue,
         changeInputValue: setInputValue,
+        statusMessage,
+        setStatusMessage,
       }}
     >
       {children}

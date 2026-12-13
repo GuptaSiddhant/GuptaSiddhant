@@ -1,4 +1,5 @@
 import { Moon, Sun } from "lucide-react";
+import { useLocation } from "react-router";
 
 import { ThemeName } from ".";
 
@@ -44,33 +45,51 @@ export function useToggleTheme() {
 }
 
 /**
- * A single icon button (spec 4.14). It works without JavaScript (a form POST
- * that sets the cookie) and is enhanced to flip the theme in place. The icon
- * shows the theme you will switch to, and the accessible name states the
- * action. Both are chosen by CSS (`dark:` follows data-theme or the OS), so
- * server and client markup always match and there is no flash.
+ * A single icon button (spec 4.14), drawn as two submit buttons of which CSS
+ * shows one. Both are in the server markup and `dark:` follows data-theme or
+ * the OS, so the visible one always matches the page with or without
+ * JavaScript, and there is no flash. Each button states its action in its
+ * name ("Switch to dark theme") and posts the theme it switches to, so the
+ * form works without JavaScript; with it the click flips the theme in place.
+ * The icon shows the theme you will switch to.
  */
 export default function ThemeToggleButton() {
+  // Without JavaScript the POST redirects back to the page it came from.
+  const { pathname, search } = useLocation();
+
   return (
     <form method="POST" action={THEME_ENDPOINT} className="flex-center">
-      <input type="hidden" name="theme" value="toggle" />
-      <button
-        type="submit"
-        className="btn btn-icon"
-        onClick={(event) => {
-          event.preventDefault();
-          toggleTheme();
-        }}
-      >
-        <Sun className="icon hidden dark:block" aria-hidden="true" />
-        <Moon className="icon dark:hidden" aria-hidden="true" />
-        <span className="visually-hidden dark:hidden">
-          Switch to dark theme
-        </span>
-        <span className="visually-hidden hidden dark:block">
-          Switch to light theme
-        </span>
-      </button>
+      <input type="hidden" name="originPath" value={`${pathname}${search}`} />
+      <span className="contents dark:hidden">
+        <button
+          type="submit"
+          name="theme"
+          value="dark"
+          className="btn btn-icon"
+          onClick={(event) => {
+            event.preventDefault();
+            toggleTheme();
+          }}
+        >
+          <Moon className="icon" aria-hidden="true" />
+          <span className="visually-hidden">Switch to dark theme</span>
+        </button>
+      </span>
+      <span className="hidden dark:contents">
+        <button
+          type="submit"
+          name="theme"
+          value="light"
+          className="btn btn-icon"
+          onClick={(event) => {
+            event.preventDefault();
+            toggleTheme();
+          }}
+        >
+          <Sun className="icon" aria-hidden="true" />
+          <span className="visually-hidden">Switch to light theme</span>
+        </button>
+      </span>
     </form>
   );
 }

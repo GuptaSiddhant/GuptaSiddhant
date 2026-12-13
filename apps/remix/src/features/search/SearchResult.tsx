@@ -1,117 +1,94 @@
-import clsx from "clsx";
-
+import { useId } from "react";
 import { Link, useNavigate } from "react-router";
 
-import type { Gallery } from "@gs/types";
-import Accordion from "@gs/ui/Accordion";
 import Button from "@gs/ui/Button";
-import {
-  assetTransformationOptions,
-  generateAssetTransformedUrl,
-} from "@gs/utils/asset-transformer";
 
 import type { Command } from "./commands";
 import useSearch from "./context";
-
-export interface SearchResultGroupProps {
-  label: string;
-  items?: SearchResultItemProps[];
-  setPreviewProps: (content: SearchResultItemProps) => void;
-}
-
-export function SearchResultGroup({
-  label,
-  items = [],
-  setPreviewProps,
-}: SearchResultGroupProps): JSX.Element | null {
-  if (items.length === 0) {
-    return null;
-  }
-
-  return (
-    <Accordion
-      summary={<strong>{label}</strong>}
-      open
-      summaryClassName="sticky top-0"
-      className="flex flex-col gap-4"
-    >
-      {items.map((item) => (
-        <SearchResultItem
-          key={item.id}
-          {...item}
-          setPreviewProps={setPreviewProps}
-        />
-      ))}
-    </Accordion>
-  );
-}
 
 export interface SearchResultItemProps {
   id: string;
   title: string;
   subtitle?: string;
-  icon?: string;
-  cover?: string;
+  date?: string;
   linkUrl?: string;
-  tags?: string[];
-  gallery?: Gallery;
-  description?: string;
-  setPreviewProps?: (content: SearchResultItemProps) => void;
+}
+
+export interface SearchResultGroupProps {
+  label: string;
+  items?: SearchResultItemProps[];
+}
+
+export function SearchResultGroup({
+  label,
+  items = [],
+}: SearchResultGroupProps): JSX.Element | null {
+  const headingId = useId();
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <section aria-labelledby={headingId} className="search-group">
+      <h2 id={headingId} className="label">
+        {label}
+      </h2>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <SearchResultItem {...item} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Same-origin path (and hash) of a result, whatever origin the API used. */
+function toLocalPath(linkUrl: string | undefined, id: string): string {
+  const url = new URL(linkUrl || id, "https://guptasiddhant.com");
+
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function getYear(date?: string): string | undefined {
+  const year = date?.slice(0, 4);
+
+  return year && /^\d{4}$/.test(year) ? year : undefined;
 }
 
 export function SearchResultItem({
-  setPreviewProps,
-  ...props
+  id,
+  title,
+  subtitle,
+  date,
+  linkUrl,
 }: SearchResultItemProps): JSX.Element | null {
-  const { id, title, subtitle, icon, cover, linkUrl } = props;
-  const to = new URL(linkUrl || id, "https://guptasiddhant.com");
+  const to = toLocalPath(linkUrl, id);
   const { closeSearch } = useSearch();
   const navigate = useNavigate();
-
-  const handleInteraction = () => setPreviewProps?.(props);
+  const meta = [subtitle, getYear(date)].filter(Boolean).join(" · ");
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLAnchorElement>) => {
-    if (e.ctrlKey) {
-      if (e.key === "e" || e.key === "E") {
-        e.preventDefault();
-        closeSearch();
-        navigate(`${to}/edit`);
-      }
+    // Editor shortcut for the owner; modifier-based, so allowed (WCAG 2.1.4).
+    if (e.ctrlKey && (e.key === "e" || e.key === "E")) {
+      e.preventDefault();
+      closeSearch();
+      navigate(`${to}/edit`);
     }
   };
-
-  const iconUrl = generateAssetTransformedUrl(
-    icon || cover,
-    assetTransformationOptions.ICON,
-  );
 
   return (
     <Link
       to={to}
       id={`search-result-${id}`}
       onClick={closeSearch}
-      onMouseEnter={handleInteraction}
-      onFocus={handleInteraction}
       onKeyDown={handleKeyDown}
-      className={clsx(
-        "mx-2 grid grid-cols-[2rem_1fr] items-center gap-4 py-2 px-4 ",
-        "rounded-sm bg-transparent hocus:bg-secondary",
-      )}
+      className="search-result"
     >
-      <div className="h-8 w-8">
-        {iconUrl ? (
-          <img
-            src={iconUrl}
-            alt={id}
-            className="h-full w-full rounded-xs bg-inverse object-cover"
-            loading="lazy"
-          />
-        ) : null}
-      </div>
-      <div className="flex flex-col">
-        <span className="text-base font-bold">{title}</span>
-        <span className="text-sm">{subtitle}</span>
-      </div>
+      <span className="title">{title}</span>
+      {meta ? <span className="meta">{meta}</span> : null}
     </Link>
   );
 }
@@ -126,8 +103,13 @@ export function CommandItem(command: Command): JSX.Element | null {
   };
 
   return (
-    <Button data-testid={id} onClick={handleClick} className={"p-2"}>
-      {title}
+    <Button
+      data-testid={id}
+      type="button"
+      onClick={handleClick}
+      className="search-result"
+    >
+      <span className="title">{title}</span>
     </Button>
   );
 }

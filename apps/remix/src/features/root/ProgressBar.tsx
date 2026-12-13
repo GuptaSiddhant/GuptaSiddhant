@@ -11,7 +11,7 @@ export default function ProgressBar(): JSX.Element {
     <div
       id="progress-bar"
       aria-hidden="true"
-      className="fixed left-0 right-0 z-19 mx-4 flex h-0.5"
+      className="fixed left-0 right-0 z-19 mx-4 flex h-0.5 motion-reduce:hidden"
       style={{ top: `var(${CSS_VAR_HEADER_HEIGHT})` }}
     >
       <div

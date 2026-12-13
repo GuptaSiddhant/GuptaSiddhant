@@ -3,6 +3,7 @@ import { type ActionFunctionArgs, redirect } from "react-router";
 import { parseCookie } from "@gs/service/cookie.server";
 import { ThemeName, isThemeName } from "@gs/theme";
 import { themeCookie } from "@gs/theme/cookie.server";
+import { getSafeRedirectPath } from "@gs/theme/redirect";
 
 /**
  * Stores the manual theme choice. Colours are plain CSS tokens now, so there is
@@ -16,7 +17,9 @@ export async function action({ request }: ActionFunctionArgs) {
   const parsedCookie = await parseCookie(request, themeCookie);
   const formData = await request.formData();
 
-  const redirectTo = formData.get("originPath")?.toString() || "/";
+  const redirectTo = getSafeRedirectPath(
+    formData.get("originPath")?.toString(),
+  );
   const requested = formData.get("theme")?.toString();
 
   if (requested === "toggle") {
@@ -28,7 +31,7 @@ export async function action({ request }: ActionFunctionArgs) {
     parsedCookie.theme = requested;
   }
 
-  return redirect(redirectTo.startsWith("/") ? redirectTo : "/", {
+  return redirect(redirectTo, {
     headers: { "Set-Cookie": await themeCookie.serialize(parsedCookie) },
   });
 }

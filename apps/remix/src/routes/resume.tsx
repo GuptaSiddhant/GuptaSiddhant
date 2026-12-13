@@ -143,7 +143,7 @@ function DateFilter(): JSX.Element | null {
   };
 
   return (
-    <fieldset className="border-b border-divider pb-4">
+    <fieldset className="border-b border-line pb-4">
       <legend className="mt-4 mb-2 font-bold">Time period</legend>
       <div className="grid grid-cols-2 gap-4">
         <Input {...commonInputProps} label={"From"} name={"from"} />
@@ -155,7 +155,7 @@ function DateFilter(): JSX.Element | null {
 
 function SectionFilter(): JSX.Element | null {
   return (
-    <fieldset className="border-b border-divider pb-4">
+    <fieldset className="border-b border-line pb-4">
       <legend className="mt-4 mb-2 font-bold">Include sections</legend>
       <div className="grid grid-cols-3 gap-x-4 gap-y-2">
         {Object.values(ResumeSections).map((value) =>
@@ -175,7 +175,7 @@ function SectionFilter(): JSX.Element | null {
 
 function TagFilter({ tags }: { tags: string[] }): JSX.Element | null {
   return (
-    <fieldset className="border-b border-divider pb-4">
+    <fieldset className="border-b border-line pb-4">
       <legend className="mt-4 mb-2 font-bold">Tags</legend>
       <div className="grid gap-x-4 gap-y-2">
         <Tags.List
@@ -207,7 +207,7 @@ function StyleFilter(): JSX.Element | null {
   const colors = Object.values(ResumePalettes);
 
   return (
-    <fieldset className="border-b border-divider pb-4">
+    <fieldset className="border-b border-line pb-4">
       <legend className="mt-4 mb-2 font-bold">Styling</legend>
       <div className="grid grid-cols-2 gap-4">
         <Select label="Font" name={"font"}>
