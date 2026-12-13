@@ -91,33 +91,91 @@ const ui = (name: string, fg: string, bg: string): ContrastPair => ({
   min: 3,
 });
 
+/**
+ * The pairs from docs/design/spec.md section 3.2. Text pairs need 4.5:1; focus
+ * rings and control borders need 3:1 (WCAG 1.4.11, 2.4.13). Hairlines
+ * (`--color-line`) are decorative and have no requirement.
+ */
 export const contrastPairs: ContrastPair[] = [
-  text("Body text on canvas", "--color-text", "--color-canvas"),
+  text("Body text on page", "--color-text", "--color-canvas"),
   text("Body text on surface", "--color-text", "--color-surface"),
-  text("Muted text on canvas", "--color-text-muted", "--color-canvas"),
+  text("Body text on sunken", "--color-text", "--color-sunken"),
+  text("Muted text on page", "--color-text-muted", "--color-canvas"),
   text("Muted text on surface", "--color-text-muted", "--color-surface"),
-  text("Muted text on surface-2", "--color-text-muted", "--color-surface-2"),
-  text("Subtle text on canvas", "--color-text-subtle", "--color-canvas"),
+  text("Muted text on sunken", "--color-text-muted", "--color-sunken"),
+  text("Subtle text on page", "--color-text-subtle", "--color-canvas"),
   text("Subtle text on surface", "--color-text-subtle", "--color-surface"),
-  text("Subtle text on surface-2", "--color-text-subtle", "--color-surface-2"),
-  text("Text on surface-3 (hover)", "--color-text", "--color-surface-3"),
-  text("Link / accent text on canvas", "--color-accent", "--color-canvas"),
-  text("Link / accent text on surface", "--color-accent", "--color-surface"),
-  text("Link hover on canvas", "--color-accent-strong", "--color-canvas"),
-  text("Text on accent button", "--color-on-accent", "--color-accent-solid"),
-  text("Danger text on canvas", "--color-danger", "--color-canvas"),
-  text("Danger text on surface", "--color-danger", "--color-surface"),
-  text("Text on danger button", "--color-on-danger", "--color-danger-solid"),
-  text("Success text on canvas", "--color-success", "--color-canvas"),
-  text("Text on success fill", "--color-on-success", "--color-success-solid"),
-  ...(["blue", "purple", "green", "orange", "red"] as const).map((hue) =>
-    text(`Tag text (${hue})`, `--color-tag-${hue}-fg`, `--color-tag-${hue}-bg`),
+  text("Subtle text on sunken", "--color-text-subtle", "--color-sunken"),
+  text("Link / accent on page", "--color-accent", "--color-canvas"),
+  text("Link / accent on surface", "--color-accent", "--color-surface"),
+  text("Link / accent on sunken", "--color-accent", "--color-sunken"),
+  text(
+    "Accent on accent-subtle (badge)",
+    "--color-accent",
+    "--color-accent-subtle",
   ),
-  ui("Focus ring on canvas", "--color-focus", "--color-canvas"),
+  text("Link hover on page", "--color-accent-hover", "--color-canvas"),
+  text("Link hover on surface", "--color-accent-hover", "--color-surface"),
+  text("Primary button label", "--color-on-accent", "--color-accent"),
+  text(
+    "Primary button label (hover)",
+    "--color-on-accent",
+    "--color-accent-hover",
+  ),
+  text("Inverse text (page on text)", "--color-canvas", "--color-text"),
+  text("Success text on page", "--color-success", "--color-canvas"),
+  text("Success text on surface", "--color-success", "--color-surface"),
+  text("Warning text on page", "--color-warning", "--color-canvas"),
+  text("Warning text on surface", "--color-warning", "--color-surface"),
+  text("Danger text on page", "--color-danger", "--color-canvas"),
+  text("Danger text on surface", "--color-danger", "--color-surface"),
+  text("Danger button label", "--color-on-danger", "--color-danger"),
+  text("Code text", "--color-code-text", "--color-code-bg"),
+  text("Code comment", "--color-code-comment", "--color-code-bg"),
+  text("Code keyword", "--color-code-keyword", "--color-code-bg"),
+  text("Code string", "--color-code-string", "--color-code-bg"),
+  ui("Control border on page", "--color-line-strong", "--color-canvas"),
+  ui("Control border on surface", "--color-line-strong", "--color-surface"),
+  ui("Focus ring on page", "--color-focus", "--color-canvas"),
   ui("Focus ring on surface", "--color-focus", "--color-surface"),
-  ui("Input border on canvas", "--color-line-strong", "--color-canvas"),
-  ui("Input border on surface", "--color-line-strong", "--color-surface"),
-  ui("Accent control on canvas", "--color-accent-solid", "--color-canvas"),
+  ui("Focus ring on sunken", "--color-focus", "--color-sunken"),
+  ui("Focus ring on code", "--color-code-focus", "--color-code-bg"),
+];
+
+/**
+ * The CTA band applies the dark token set to its subtree in both themes. Its
+ * background is `--color-band` of the page theme; the foregrounds are the dark
+ * values of the semantic tokens.
+ */
+export const bandPairs: (ContrastPair & { dark: boolean })[] = [
+  {
+    name: "Band text",
+    foreground: "--color-text",
+    background: "--color-band",
+    min: 4.5,
+    dark: true,
+  },
+  {
+    name: "Band muted text",
+    foreground: "--color-text-muted",
+    background: "--color-band",
+    min: 4.5,
+    dark: true,
+  },
+  {
+    name: "Band button fill / focus ring",
+    foreground: "--color-accent",
+    background: "--color-band",
+    min: 3,
+    dark: true,
+  },
+  {
+    name: "Band secondary button border",
+    foreground: "--color-line-strong",
+    background: "--color-band",
+    min: 3,
+    dark: true,
+  },
 ];
 
 export interface ContrastResult extends ContrastPair {
@@ -127,7 +185,19 @@ export interface ContrastResult extends ContrastPair {
 }
 
 export function checkContrast(tokens = readTokens()): ContrastResult[] {
-  return (["light", "dark"] as const).flatMap((scheme) =>
+  const band = (["light", "dark"] as const).flatMap((scheme) =>
+    bandPairs.map((pair) => {
+      // Foreground resolves in the dark set, background in the page theme.
+      const ratio = contrastRatio(
+        resolveColor(tokens, pair.foreground, "dark"),
+        resolveColor(tokens, pair.background, scheme),
+      );
+
+      return { ...pair, scheme, ratio, pass: ratio >= pair.min };
+    }),
+  );
+
+  const results = (["light", "dark"] as const).flatMap((scheme) =>
     contrastPairs.map((pair) => {
       const ratio = contrastRatio(
         resolveColor(tokens, pair.foreground, scheme),
@@ -137,4 +207,6 @@ export function checkContrast(tokens = readTokens()): ContrastResult[] {
       return { ...pair, scheme, ratio, pass: ratio >= pair.min };
     }),
   );
+
+  return [...results, ...band];
 }

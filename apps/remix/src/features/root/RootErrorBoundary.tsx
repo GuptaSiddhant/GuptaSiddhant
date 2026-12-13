@@ -1,13 +1,11 @@
-import { RouterProvider } from "react-aria-components";
 import {
   Scripts,
   ScrollRestoration,
   isRouteErrorResponse,
-  useHref,
-  useNavigate,
   useRouteError,
 } from "react-router";
 
+import AriaRouterProvider from "@gs/root/AriaRouterProvider";
 import CodeBlock from "@gs/ui/CodeBlock";
 import { ErrorSection, getErrorResponseTitle } from "@gs/ui/Error";
 
@@ -21,7 +19,6 @@ import useRootData from "./useRootData";
  */
 export default function RootErrorBoundary() {
   const error = useRouteError();
-  const navigate = useNavigate();
   const { themeName, about } = useRootData();
 
   if (!error) return null;
@@ -53,15 +50,16 @@ export default function RootErrorBoundary() {
   return (
     <Document error themeName={themeName}>
       <title>{`${caption}${title ? ` - ${title}` : ""} | ${siteName}`}</title>
-      <RouterProvider navigate={navigate} useHref={useHref}>
+      <AriaRouterProvider>
         <AppLayout>
           <ErrorSection caption={caption} title={title} message={message}>
-            {details ? <CodeBlock>{details}</CodeBlock> : null}
+            {/* Stack traces never render in production. */}
+            {__IS_DEV__ && details ? <CodeBlock>{details}</CodeBlock> : null}
           </ErrorSection>
           <ScrollRestoration />
           <Scripts />
         </AppLayout>
-      </RouterProvider>
+      </AriaRouterProvider>
     </Document>
   );
 }

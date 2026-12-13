@@ -8,51 +8,43 @@ import {
 
 export type ImgProps = ComponentPropsWithoutRef<"img"> & {
   imgRef?: ForwardedRef<HTMLImageElement> | null;
+  /** @deprecated Images no longer open in a new tab (no lightbox in v1). */
   link?: boolean;
   children?: ReactNode;
   figureClassName?: string;
 };
 
+/**
+ * Image with caption (spec 4.11): `figure > img + figcaption`. The caption comes
+ * from the `title` attribute (Markdown `![alt](src "caption")`) and is numbered
+ * "FIG. n" by a CSS counter. `alt` describes the content; when the caption says
+ * it all, use `alt=""`. Width and height should be passed to reserve space.
+ */
 export default function Img({
-  link,
+  link: _link,
   children,
   src,
   imgRef,
   figureClassName,
+  title,
   ...props
 }: ImgProps): JSX.Element | null {
   if (!src) {
     return null;
   }
 
-  const imageElement = (
-    <img
-      alt=""
-      src={src}
-      {...props}
-      className={clsx(props.className, "!m-0 rounded-sm", "min-h-[200px]")}
-      ref={imgRef}
-    />
-  );
-
   return (
-    <figure
-      className={clsx(
-        "relative -mx-4 overflow-clip rounded-sm",
-        figureClassName,
-      )}
-    >
-      {link ? (
-        <a href={src} target="_blank" rel="noreferrer">
-          {imageElement}
-        </a>
-      ) : (
-        imageElement
-      )}
+    <figure className={clsx("fig", figureClassName)}>
+      <img
+        alt=""
+        decoding="async"
+        {...props}
+        src={src}
+        className={props.className}
+        ref={imgRef}
+      />
       {children}
-      {props.title ? (
-        <figcaption className="text-center">{props.title}</figcaption>
-      ) : null}
+      {title ? <figcaption>{title}</figcaption> : null}
     </figure>
   );
 }

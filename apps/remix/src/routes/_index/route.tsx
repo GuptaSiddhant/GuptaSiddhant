@@ -1,13 +1,9 @@
 import { useLoaderData, useRouteError } from "react-router";
 
 import { getAboutInfo } from "@gs/models/about.server";
-import { BlogIcon } from "@gs/models/blog.model";
 import { getBlogSummaryItems } from "@gs/models/blog.server";
-import { CareerIcon } from "@gs/models/career.model";
 import { getCareerItem, getCareerSummaryItems } from "@gs/models/career.server";
-import { EducationIcon } from "@gs/models/education.model";
 import { getEducationSummaryItems } from "@gs/models/education.server";
-import { ProjectsIcon } from "@gs/models/projects.model";
 import { getProjectsSummaryItems } from "@gs/models/projects.server";
 import type { SummaryItem } from "@gs/summary";
 import { ErrorSection } from "@gs/ui/Error";
@@ -52,7 +48,6 @@ export default function Index() {
         linkText="See all projects"
         caption="Featured Projects"
         items={projects}
-        icon={<ProjectsIcon />}
       >
         Stuff I've been tinkering with
       </HomeSummarySlider>
@@ -62,7 +57,6 @@ export default function Index() {
         linkText="See all blog posts"
         caption="Recent posts"
         items={blogPosts}
-        icon={<BlogIcon />}
       >
         Recent thoughts and ideas...
       </HomeSummarySlider>
@@ -72,7 +66,6 @@ export default function Index() {
         linkText="See all career"
         caption="Career"
         items={career}
-        icon={<CareerIcon />}
         showCardSubtitle
       >
         Work, work, work...
@@ -83,7 +76,6 @@ export default function Index() {
         linkText="See all education"
         caption="Education"
         items={education}
-        icon={<EducationIcon />}
         showCardSubtitle
       >
         Student of the life..

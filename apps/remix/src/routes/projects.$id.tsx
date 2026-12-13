@@ -100,16 +100,7 @@ export default function ProjectDetails(): JSX.Element {
     associationItem,
     isAuthenticated,
   } = useLoaderData<LoaderData>();
-  const {
-    id,
-    title,
-    subtitle,
-    description,
-    cover,
-    coverHash,
-    icon,
-    tags = [],
-  } = project;
+  const { id, title, subtitle, description, cover, icon, tags = [] } = project;
 
   return (
     <>
@@ -127,9 +118,9 @@ export default function ProjectDetails(): JSX.Element {
             <Link
               to={`/admin/editor/projects/${id}`}
               className="w-max"
-              title="Edit"
+              aria-label="Edit"
             >
-              <EditIcon />
+              <EditIcon aria-hidden="true" />
             </Link>
           ) : null}
           {associationItem?.icon ? (
@@ -155,7 +146,7 @@ export default function ProjectDetails(): JSX.Element {
           </div>
         </Hero.Description>
 
-        <Hero.Image src={cover} alt={title} icon={icon} hash={coverHash} />
+        <Hero.Image src={cover} alt={title} icon={icon} />
       </Hero>
 
       <Reader id="main-content" leftColumn={<TableOfContent toc={toc} />}>

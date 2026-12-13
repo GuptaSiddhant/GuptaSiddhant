@@ -4,22 +4,23 @@ import {
   Scripts,
   ScrollRestoration,
   data,
-  useHref,
   useLoaderData,
-  useNavigate,
 } from "react-router";
-import { RouterProvider } from "react-aria-components";
 
 import usePullDownRefresh from "@gs/hooks/usePullDownRefresh";
 import { getAboutInfo } from "@gs/models/about.server";
 import { type RootLoaderData } from "@gs/root";
 import AppLayout from "@gs/root/AppLayout";
+import AriaRouterProvider from "@gs/root/AriaRouterProvider";
 import Document from "@gs/root/Document";
 import { RootContext } from "@gs/root/RootContext";
 import ErrorBoundary from "@gs/root/RootErrorBoundary";
 import links from "@gs/root/links";
 import meta from "@gs/root/meta";
-import { getNavigationRemoteConfig } from "@gs/root/service.server";
+import {
+  getNavigationRemoteConfig,
+  getShowWritingInNav,
+} from "@gs/root/service.server";
 import { useLogPageViewEvent } from "@gs/service/analytics";
 import { getAuthUser } from "@gs/service/auth.server";
 import { getPwaFromRequest } from "@gs/service/pwa.server";
@@ -30,14 +31,21 @@ import { sanitizeLocale } from "@gs/utils/locale";
 export async function loader({ request }: LoaderFunctionArgs) {
   const locale = sanitizeLocale(request.headers.get("Accept-Language"));
 
-  const [about, navigationRemoteConfig, authUser, themeName, isPwa] =
-    await Promise.all([
-      getAboutInfo(),
-      getNavigationRemoteConfig(),
-      getAuthUser(request),
-      getThemeFromRequest(request),
-      getPwaFromRequest(request),
-    ]);
+  const [
+    about,
+    navigationRemoteConfig,
+    authUser,
+    themeName,
+    isPwa,
+    showWritingInNav,
+  ] = await Promise.all([
+    getAboutInfo(),
+    getNavigationRemoteConfig(),
+    getAuthUser(request),
+    getThemeFromRequest(request),
+    getPwaFromRequest(request),
+    getShowWritingInNav(),
+  ]);
 
   return data<RootLoaderData>({
     about,
@@ -46,12 +54,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
     themeName,
     locale,
     isPwa,
+    showWritingInNav,
   });
 }
 
 export default function App() {
   const { themeName, locale } = useLoaderData<RootLoaderData>();
-  const navigate = useNavigate();
 
   usePullDownRefresh();
   useLogPageViewEvent();
@@ -59,14 +67,13 @@ export default function App() {
   return (
     <RootContext.Provider value={{ themeName, locale }}>
       <Document themeName={themeName}>
-        {/* React Aria links and menu items navigate through React Router. */}
-        <RouterProvider navigate={navigate} useHref={useHref}>
+        <AriaRouterProvider>
           <AppLayout>
             <Outlet />
             <ScrollRestoration />
             <Scripts />
           </AppLayout>
-        </RouterProvider>
+        </AriaRouterProvider>
       </Document>
     </RootContext.Provider>
   );

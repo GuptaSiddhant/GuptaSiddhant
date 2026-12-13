@@ -40,13 +40,7 @@ export function InternalLink({
   ...props
 }: LinkProps): JSX.Element {
   return (
-    <Link
-      {...props}
-      className={clsx(
-        "text-link underline active:text-link hocus:text-link-hover",
-        className,
-      )}
-    >
+    <Link {...props} className={clsx("link", className)}>
       {children}
     </Link>
   );
@@ -71,12 +65,7 @@ export function ExternalLink({
     <a
       {...props}
       href={href}
-      className={clsx(
-        "text-link underline hocus:text-link-hover",
-        className,
-        !disableUnderline && "hocus:underline",
-      )}
-      target="_blank"
+      className={clsx("link", className, disableUnderline && "no-underline")}
       rel="noreferrer"
       title={tooltipLabel}
       onClick={(e) => e.stopPropagation()}

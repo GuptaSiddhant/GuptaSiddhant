@@ -115,9 +115,9 @@ export default function BlogPostDetails(): JSX.Element {
             <Link
               to={`/admin/editor/blog/${id}`}
               className="w-max"
-              title="Edit"
+              aria-label="Edit"
             >
-              <EditIcon />
+              <EditIcon aria-hidden="true" />
             </Link>
           ) : null}
         </Hero.Header>

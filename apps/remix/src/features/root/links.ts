@@ -1,24 +1,31 @@
 import { type LinkDescriptor } from "react-router";
 
-import globalStyles from "@gs/styles/global.css?url";
-import prismThemeStyles from "@gs/styles/prism-vscode-dark.css?url";
+import geistFontUrl from "@gs/styles/fonts/geist-latin-wght.woff2?url";
+import serifFontUrl from "@gs/styles/fonts/source-serif-4-latin-roman.woff2?url";
 import tailwindStyles from "@gs/styles/tailwind.css?url";
 
-const stylesheets = [tailwindStyles, globalStyles, prismThemeStyles];
+/** One stylesheet: Tailwind v4 output including tokens, fonts and components. */
+const stylesheets = [tailwindStyles];
 
 const FirebaseStoragePreconnectLink: LinkDescriptor = {
   rel: "preconnect",
   href: "https://firebasestorage.googleapis.com",
 };
 
-/** Primary font: self-hosted Geist variable (swap, preloaded to avoid FOUT). */
-const primaryFontPreloadLink: LinkDescriptor = {
-  rel: "preload",
-  href: "/fonts/Geist-Variable.woff2",
-  type: "font/woff2",
-  crossOrigin: "anonymous",
-  as: "font",
-};
+/**
+ * Only the two fonts that paint above the fold are preloaded: Geist (body, UI)
+ * and the Source Serif 4 roman (headings). Mono and italic load on demand.
+ * The URLs are fingerprinted by Vite, so they match the @font-face sources.
+ */
+const fontPreloadLinks: LinkDescriptor[] = [geistFontUrl, serifFontUrl].map(
+  (href) => ({
+    rel: "preload",
+    href,
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+    as: "font",
+  }),
+);
 
 export const faviconLinks: LinkDescriptor[] = [
   { rel: "favicon", href: "/favicon.ico" },
@@ -50,7 +57,7 @@ export const faviconLinks: LinkDescriptor[] = [
 export default function links(): LinkDescriptor[] {
   return [
     FirebaseStoragePreconnectLink,
-    primaryFontPreloadLink,
+    ...fontPreloadLinks,
     { rel: "manifest", href: "/site.webmanifest" },
     ...faviconLinks,
     ...stylesheets.map((href) => ({ rel: "stylesheet", href })),

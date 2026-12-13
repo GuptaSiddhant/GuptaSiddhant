@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from "vite-plus/test";
 import SkipLink from "../SkipLink";
 import {
   getExternalLinks,
+  getPrimaryNavigationLinks,
   internalNavigationLinks,
 } from "../useNavigationLinks";
 
@@ -23,10 +24,17 @@ describe("SkipLink", () => {
 describe("navigation links", () => {
   test("primary navigation has no external or button entries", () => {
     expect(internalNavigationLinks.map((link) => link.to)).toEqual([
-      "/about",
       "/projects",
+      "/about",
       "/blog",
     ]);
+  });
+
+  test("primary navigation shows Writing only when asked and ends with Contact", () => {
+    const labels = (writing: boolean) =>
+      getPrimaryNavigationLinks(writing).map((link) => link.children);
+    expect(labels(false)).toEqual(["Work", "Experience", "Contact"]);
+    expect(labels(true)).toEqual(["Work", "Experience", "Writing", "Contact"]);
   });
 
   test("builds contact and social links from the about info", () => {
