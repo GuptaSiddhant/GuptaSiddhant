@@ -109,6 +109,7 @@
   }
   .prose ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5em;
     list-style: none;
   }
@@ -128,6 +129,7 @@
   }
   .prose ol {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5em;
     padding-left: 2.25rem;
   }

@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 export interface Metric {
   value: ReactNode;
@@ -38,7 +38,10 @@ export function FactBar({
   if (facts.length === 0) return null;
 
   return (
-    <dl className="factbar">
+    <dl
+      className="factbar"
+      style={{ "--cols": Math.min(facts.length, 4) } as CSSProperties}
+    >
       {facts.map(({ label, value }) => (
         <div key={label}>
           <dt className="label">{label}</dt>

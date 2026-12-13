@@ -1,16 +1,13 @@
 import type { SummaryItem } from "@gs/summary";
+import { CASE_STUDY_IDS } from "@gs/work/case-studies";
 
 /**
- * Case studies shown on the home page, in order (spec 1.6). The ids that
- * exist and are published come first; remaining slots are filled with
- * featured, then newest, published projects.
- * TODO(owner): replace with a `caseStudy`/`order` field in the data (Phase 3).
+ * Case studies shown on the home page, in order (spec 1.6): the configured
+ * case studies that are published come first (the same list and order as
+ * `/work`); remaining slots are filled with featured, then newest, published
+ * projects.
  */
-export const SELECTED_WORK_IDS: readonly string[] = [
-  "fa-harmony",
-  "nokia-phones",
-  "react-table-ui",
-];
+export const SELECTED_WORK_IDS: readonly string[] = CASE_STUDY_IDS;
 
 export function selectFeaturedWork(
   items: SummaryItem[],

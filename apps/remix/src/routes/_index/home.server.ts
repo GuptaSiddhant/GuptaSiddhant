@@ -4,14 +4,14 @@ import { getCareerSummaryItems } from "@gs/models/career.server";
 import { getProjectsSummaryItems } from "@gs/models/projects.server";
 import { getTestimonies } from "@gs/models/testimonies.server";
 import type { SummaryItem } from "@gs/summary";
-import { getItemPath } from "@gs/utils/paths";
 import {
   excerptSentences,
   formatYearRange,
   selectFeaturedWork,
   splitOrganisation,
-  toStackLabels,
 } from "@gs/home/helpers";
+import { getCaseStudyConfig } from "@gs/work/case-studies";
+import { buildAssociations, toCaseEntry } from "@gs/work/model";
 
 export interface HomeCase {
   id: string;
@@ -63,33 +63,28 @@ export async function getHomeData(): Promise<HomeData> {
     getTestimonies().catch(() => []),
   ]);
 
-  const careerById = new Map(career.map((item) => [item.id, item]));
   const current = career.find((item) => /present/i.test(item.duration ?? ""));
   const { company, city } = splitOrganisation(current?.subtitle);
   const aboutCompany =
     typeof about.currentCompany === "object" ? about.currentCompany : undefined;
   const name = company ?? aboutCompany?.name;
 
+  const associations = buildAssociations(career);
   const cases = selectFeaturedWork(projects).map((project): HomeCase => {
-    const job = project.association
-      ? careerById.get(project.association)
-      : undefined;
-    const stack = toStackLabels(project.tags);
+    const entry = toCaseEntry(
+      project,
+      getCaseStudyConfig(project.id) ?? { order: Number.MAX_SAFE_INTEGER },
+      associations.get(project.association ?? ""),
+    );
 
     return {
-      id: project.id,
-      title: project.title,
-      to: getItemPath("projects", project.id),
-      summary: project.description,
-      cover: project.cover,
-      meta: [
-        splitOrganisation(job?.subtitle).company ?? "",
-        formatYearRange(undefined, project.date),
-      ].filter(Boolean),
-      facts: [
-        { label: "Role", value: job?.title ?? "" },
-        { label: "Stack", value: stack.join(", ") },
-      ].filter(({ value }) => Boolean(value)),
+      id: entry.id,
+      title: entry.title,
+      to: entry.to,
+      summary: entry.summary,
+      cover: entry.cover,
+      meta: entry.meta,
+      facts: entry.facts,
     };
   });
 

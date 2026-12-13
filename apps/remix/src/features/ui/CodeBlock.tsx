@@ -27,6 +27,8 @@ export interface CodeBlockProps {
   /** File name or language shown in the header; defaults to the language. */
   title?: string;
   hideBadge?: boolean;
+  /** Position among the code blocks of a page; makes the labels unique. */
+  index?: number;
 }
 
 /**
@@ -44,6 +46,7 @@ export default function CodeBlock({
   codeClassName,
   title,
   hideBadge,
+  index = 1,
 }: CodeBlockProps) {
   const language = lang && isLanguageSupported(lang) ? lang : "bash";
   const { label = language } = getLanguageBadgeProperties(language) || {};
@@ -69,7 +72,7 @@ export default function CodeBlock({
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrollable region must be keyboard reachable
             tabIndex={0}
             role="region"
-            aria-label={`Code example: ${heading}`}
+            aria-label={`Code example${index > 1 ? ` ${index}` : ""}: ${heading}`}
             className={clsx(wrap && "wrap", codeClassName)}
           >
             <code>
@@ -92,7 +95,10 @@ export default function CodeBlock({
   );
 }
 
-export function Pre(props: ComponentPropsWithoutRef<"pre">): JSX.Element {
+export function Pre({
+  index,
+  ...props
+}: ComponentPropsWithoutRef<"pre"> & { index?: number }): JSX.Element {
   const { className, children } = (
     Children.toArray(props.children)[0] as {
       props: { className: string; children: string };
@@ -101,5 +107,9 @@ export function Pre(props: ComponentPropsWithoutRef<"pre">): JSX.Element {
 
   const lang = getLanguageFromClassName(className);
 
-  return <CodeBlock lang={lang}>{children}</CodeBlock>;
+  return (
+    <CodeBlock lang={lang} index={index}>
+      {children}
+    </CodeBlock>
+  );
 }
