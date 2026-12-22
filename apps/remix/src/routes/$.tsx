@@ -3,6 +3,7 @@ import { type LoaderFunctionArgs, redirect } from "react-router";
 import { ONE_DAY_IN_S } from "@gs/constants";
 import { generateCloudinaryUrl } from "@gs/service/cloudinary";
 import { appLogger } from "@gs/service/logger.server";
+import { isPublicAssetPath } from "@gs/service/public-asset";
 import Storage from "@gs/service/storage.server";
 import { getErrorMessage } from "@gs/utils/error";
 import invariant from "@gs/utils/invariant";
@@ -20,6 +21,8 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     if (response) {
       return response;
     }
+
+    invariant(isPublicAssetPath(path), `Error 404 Path not found - ${path}`);
 
     response = await assetLoader(path, Object.fromEntries(searchParams));
     if (response) {
