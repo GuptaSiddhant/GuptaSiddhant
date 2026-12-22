@@ -7,11 +7,6 @@ import tailwindStyles from "@gs/styles/tailwind.css?url";
 /** One stylesheet: Tailwind v4 output including tokens, fonts and components. */
 const stylesheets = [tailwindStyles];
 
-const FirebaseStoragePreconnectLink: LinkDescriptor = {
-  rel: "preconnect",
-  href: "https://firebasestorage.googleapis.com",
-};
-
 /**
  * Only the two fonts that paint above the fold are preloaded: Geist (body, UI)
  * and the Source Serif 4 roman (headings). Mono and italic load on demand.
@@ -56,7 +51,6 @@ export const faviconLinks: LinkDescriptor[] = [
 
 export default function links(): LinkDescriptor[] {
   return [
-    FirebaseStoragePreconnectLink,
     ...fontPreloadLinks,
     { rel: "manifest", href: "/site.webmanifest" },
     ...faviconLinks,

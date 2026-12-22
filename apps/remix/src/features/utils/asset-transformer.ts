@@ -57,10 +57,9 @@ export function generateAssetTransformations(
   options: AssetTransformationOptions,
   returnAsObject?: boolean,
 ): unknown {
-  // https://cloudinary.com/documentation/media_optimizer_transformations#supported_transformations
+  // Read back by `parseImageParams` in service/image.server.ts.
   const transformations = new URLSearchParams({ f: "auto", fl: "progressive" });
 
-  // https://cloudinary.com/documentation/resizing_and_cropping
   if (Object.keys(options).length > 0) {
     transformations.append("c", options.resize || "fill"); // crop/resize
   }
@@ -80,7 +79,6 @@ export function generateAssetTransformations(
     transformations.append("ar", options.aspectRatio.toString());
   }
 
-  // https://cloudinary.com/documentation/image_optimization#how_to_optimize_image_quality
   if (options.quality) {
     transformations.append("q", options.quality.toString());
   }
