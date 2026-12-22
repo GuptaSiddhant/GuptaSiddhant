@@ -30,7 +30,8 @@ fi
 mkdir -p .ci
 node e2e/seed.mjs
 
-pnpm start >.ci/server.log 2>&1 &
+# Not through pnpm: stopping pnpm would leave the server itself running.
+node_modules/.bin/react-router-serve build/server/*/index.js >.ci/server.log 2>&1 &
 SERVER_PID=$!
 cleanup() { kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; }
 trap cleanup EXIT
